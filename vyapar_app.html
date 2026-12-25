@@ -57,24 +57,19 @@
     .voucher-box.vtheme-red { border-top-color: #dc2626; background: #fff7f7; }
     .voucher-box.vtheme-blue { border-top-color: #1d4ed8; background: #f4f8ff; }
 
-    /* Highlighted center-party voucher banner */
-    .v-banner { display: grid; grid-template-columns: auto minmax(210px, 1.4fr) auto; align-items: center; gap: 10px; padding: 7px 11px; border-radius: 7px; margin-bottom: 7px; color: #fff; font-weight: bold; font-size: 12.5px; }
-    .v-banner.vtheme-green { background: linear-gradient(90deg, #15803d, #16a34a); }
-    .v-banner.vtheme-red { background: linear-gradient(90deg, #b91c1c, #dc2626); }
-    .v-banner.vtheme-blue { background: linear-gradient(90deg, #1e40af, #2563eb); }
-    .v-banner-center { display: flex; align-items: center; justify-content: center; gap: 6px; position: relative; }
-    .v-party-hero { width: 100%; max-width: 380px; margin: 0; padding: 5px 10px; border-radius: 6px; border: 2px solid #fde047; background: #ffffff; color: #0f172a; font-size: 14px; font-weight: bold; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
-    .v-party-hero:focus { outline: none; border-color: #fef08a; box-shadow: 0 0 0 3px rgba(254, 240, 138, 0.55); }
-    .v-banner-right { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
-    @media (max-width: 900px) { .v-banner { grid-template-columns: 1fr; text-align: center; } .v-banner-right { justify-content: center; } }
+    /* Classic clean voucher header (no oversized banner or extra cards) */
+    .v-banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; color: #fff; font-weight: bold; font-size: 13px; flex-wrap: wrap; }
+    .v-banner.vtheme-green { background: #15803d; }
+    .v-banner.vtheme-red { background: #dc2626; }
+    .v-banner.vtheme-blue { background: #1d4ed8; }
+    .v-banner-center { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 200px; position: relative; }
+    .v-party-hero { width: 100%; margin: 0; padding: 5px 8px; border-radius: 5px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: bold; }
+    .v-banner-right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-    .v-meta-strip { display: grid; grid-template-columns: 1fr 1fr 1fr 0.8fr auto; gap: 7px; background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 8px; align-items: end; }
+    .v-meta-strip { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 7px; align-items: end; margin-bottom: 8px; }
     @media (max-width: 820px) { .v-meta-strip { grid-template-columns: 1fr; } }
 
-    .v-sec-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px 9px; margin-top: 6px; }
-    .voucher-box.vtheme-green .v-sec-card { border-left: 4px solid #15803d; }
-    .voucher-box.vtheme-red .v-sec-card { border-left: 4px solid #dc2626; }
-    .voucher-box.vtheme-blue .v-sec-card { border-left: 4px solid #1d4ed8; }
+    .v-sec-card { margin-top: 8px; }
     .voucher-box.vtheme-green .btn-save-voucher { background: #15803d; }
     .voucher-box.vtheme-red .btn-save-voucher { background: #dc2626; }
     .voucher-box.vtheme-blue .btn-save-voucher { background: #1d4ed8; }
@@ -134,20 +129,26 @@
     .db-filter-bar { display: grid; grid-template-columns: 1fr 1fr 1.6fr auto auto; gap: 7px; align-items: end; margin-bottom: 8px; }
     @media (max-width: 820px) { .db-filter-bar { grid-template-columns: 1fr; } }
 
-    .tally-bs-wrap { border: 2px solid #334155; background: #e6f4ea; }
+    .tally-bs-wrap { border: 2px solid #0f172a; background: #e6f4ea; width: 100%; box-sizing: border-box; overflow: hidden; }
     .tally-bs-top { background: #0f172a; color: #fff; padding: 7px 12px; display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; }
-    .tally-bs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; }
-    @media (max-width: 820px) { .tally-bs-grid { grid-template-columns: 1fr; } }
-    .tally-bs-col { background: #e6f4ea; }
-    .tally-bs-col:first-child { border-right: 2px solid #334155; }
-    .tally-bs-hdr { background: #1e293b; color: #fff; padding: 7px 12px; font-weight: bold; display: flex; justify-content: space-between; font-size: 13px; }
-    .tally-bs-row { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #cbd5e1; cursor: pointer; font-size: 13px; outline: none; }
+    .tally-bs-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; width: 100%; }
+    @media (max-width: 720px) { .tally-bs-grid { grid-template-columns: 1fr; } }
+    .tally-bs-col { background: #e6f4ea; min-width: 0; display: flex; flex-direction: column; }
+    .tally-bs-col:first-child { border-right: 2px solid #0f172a; }
+    .tally-bs-hdr { background: #1e293b; color: #fff; padding: 7px 10px; font-weight: bold; display: flex; justify-content: space-between; font-size: 12.5px; }
+    .tally-bs-row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #cbd5e1; cursor: pointer; font-size: 12.5px; outline: none; }
     .tally-bs-row:hover, .tally-bs-row:focus { background: #fde68a; }
-    .tally-bs-foot { background: #cbd5e1; color: #0f172a; padding: 9px 12px; font-weight: bold; display: flex; justify-content: space-between; border-top: 2px solid #334155; }
-    .drill-box { background: #fff; border: 2px solid #0f172a; border-radius: 8px; padding: 12px; margin-top: 12px; }
-    .crumb-bar { font-size: 12px; color: #334155; background: #f1f5f9; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-weight: bold; }
+    .tally-bs-foot { background: #cbd5e1; color: #0f172a; padding: 8px 10px; font-weight: bold; display: flex; justify-content: space-between; border-top: 2px solid #0f172a; margin-top: auto; }
+    .drill-box { background: #e6f4ea; border: 2px solid #0f172a; border-radius: 6px; padding: 10px; margin-top: 6px; }
+    .crumb-bar { font-size: 12px; color: #fff; background: #0f766e; padding: 6px 10px; border-radius: 4px; margin-bottom: 8px; font-weight: bold; }
     .pnl-qty-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .pnl-qty-chip { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: bold; }
+    /* Compact Tally 9 Stock Vouchers table so all columns fit on PC without clipping */
+    .tally-sv-table { font-size: 10.5px; width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .tally-sv-table th, .tally-sv-table td { padding: 3px 4px; border: 1px solid #94a3b8; white-space: nowrap; }
+    .tally-sv-table th { background: #e2e8f0; color: #0f172a; font-weight: bold; }
+    .tally-sv-table td.sv-part { white-space: normal; max-width: 150px; }
+    .tally-sv-table tfoot td { background: #dbeafe; font-weight: bold; border-top: 2px solid #0f172a; }
 
     @media print {
       .topbar, .nav, .no-print, #ledgerMasterArea { display: none !important; }
@@ -229,7 +230,6 @@
 
     <div id="tab-entry" class="view">
       <div class="box voucher-box vtheme-green" id="voucherFormBox">
-        <!-- Banner with highlighted Party Name right in the middle -->
         <div class="v-banner vtheme-green" id="voucherBanner">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span id="entryFormTitle" data-i18n="newEntry">नई एंट्री</span>
@@ -248,7 +248,6 @@
 
         <input type="hidden" id="editEntryId" value="" />
 
-        <!-- Compact single-row Date / Type / Mode / Voucher / Exchange toggle -->
         <div class="v-meta-strip">
           <div><label data-i18n="date">तारीख</label><input type="date" id="eDate" onchange="syncAutoVoucherPreview()" /></div>
           <div>
@@ -272,13 +271,12 @@
               <option value="BANK">Bank</option>
             </select>
           </div>
-          <div><label data-i18n="voucherShort">Vch No</label><input type="text" id="eVoucherNo" placeholder="VCH-1" /></div>
+          <div><label data-i18n="voucherShort">वाउचर नंबर</label><input type="text" id="eVoucherNo" placeholder="VCH-1" /></div>
           <div id="exchToggleCell" style="padding-bottom:2px;">
             <label class="exch-toggle-row"><input type="checkbox" id="chkHasExchange" onchange="toggleExchangeBox()" /><span data-i18n="exchShort">बदला / Exch</span></label>
           </div>
         </div>
 
-        <!-- Trade section: Items + Exchange side-by-side on PC -->
         <div id="eTradeSec" class="v-sec-card">
           <div id="tradeSplitGrid" class="trade-split-grid single-col">
             <div class="multi-item-card">
@@ -314,10 +312,10 @@
 
         <div id="quickLedgerPanel" class="quick-panel hidden"><h3 style="margin-top:0;" data-i18n="quickLedger">त्वरित नया खाता</h3><input type="hidden" id="qLedgerTargetInput" value="" /><div class="grid3"><div><label data-i18n="name">नाम</label><input type="text" id="qLName" lang="hi" /></div><div><label data-i18n="group">ग्रुप</label><select id="qLGroup"><option value="SUNDRY_DEBTORS">Sundry Debtors</option><option value="SUNDRY_CREDITORS">Sundry Creditors</option><option value="EXPENSES">Expenses</option></select></div><div><label data-i18n="mobile">मोबाइल</label><input type="text" id="qLMobile" /></div></div><div class="row-actions"><button type="button" onclick="saveQuickLedger()" data-i18n="saveSelect">सेव और चुनें</button><button type="button" class="gray" onclick="closeQuickPanels()" data-i18n="close">बंद करें</button></div></div>
 
-        <!-- Note + Save/Delete/Back in one compact row on PC -->
-        <div class="v-sec-card" style="display:grid;grid-template-columns:1.3fr auto;gap:8px;align-items:end;">
-          <div><label style="margin-top:0;" data-i18n="note">नोट / विवरण</label><input type="text" id="eNote" lang="hi" /></div>
-          <div class="row-actions" style="margin-top:0;">
+        <div class="v-sec-card">
+          <label data-i18n="note">नोट / विवरण</label>
+          <input type="text" id="eNote" lang="hi" />
+          <div class="row-actions">
             <button class="btn-save-voucher" onclick="saveEntry()" data-i18n="saveEntry">एंट्री सेव करें</button>
             <button class="del hidden" onclick="deleteCurrentEditingEntry()" id="btnDeleteEntry" data-i18n="deleteEntry">डिलीट</button>
             <button class="gray" onclick="goBackGlobal()" data-i18n="back">← Back</button>
@@ -394,8 +392,8 @@
 
     <div id="tab-balancesheet" class="view">
       <div class="box">
-        <div class="ledger-hdr"><h3 style="margin:0;border:none;padding:0;" data-i18n="bsTitle">Balance Sheet (Tally ERP Style)</h3><div style="display:flex;gap:6px;"><button type="button" class="mini blue" onclick="openBSDrill('STOCK')">S: Stock (+/-)</button><button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button></div></div>
-        <div class="tally-bs-wrap">
+        <div class="ledger-hdr"><h3 style="margin:0;border:none;padding:0;" data-i18n="bsTitle">Balance Sheet (Tally 9 Style)</h3><div style="display:flex;gap:6px;"><button type="button" class="mini blue" onclick="openBSDrill('STOCK')">S: Stock Summary</button><button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button></div></div>
+        <div class="tally-bs-wrap" id="bsMainWrap">
           <div class="tally-bs-top"><span id="bsCoTitle">Company</span><span id="bsAsAt">As at</span></div>
           <div class="tally-bs-grid">
             <div class="tally-bs-col"><div class="tally-bs-hdr"><span>Liabilities</span><span>Amount</span></div><div id="bsLiabRows"></div><div class="tally-bs-foot"><span>Total</span><span id="bsLiabTotal">₹0</span></div></div>
@@ -403,8 +401,17 @@
           </div>
         </div>
         <div id="bsDrillPanel" class="drill-box hidden">
-          <div class="ledger-hdr"><h3 id="bsDrillTitle" style="margin:0;border:none;padding:0;">Drill-Down</h3><button type="button" class="mini gray" onclick="closeBSDrill()">← Back to Balance Sheet</button></div>
-          <div class="table-wrap"><table><thead><tr id="bsDrillHead"></tr></thead><tbody id="bsDrillBody"></tbody></table></div>
+          <div class="crumb-bar" id="bsCrumb">Balance Sheet</div>
+          <div class="ledger-hdr"><h3 id="bsDrillTitle" style="margin:0;border:none;padding:0;">Drill-Down</h3><button type="button" class="mini gray" onclick="stepBackBSDrill()">← Back</button></div>
+          <div id="bsStockDateBar" class="ledger-date-bar hidden">
+            <div class="grid4" style="max-width:860px;">
+              <div><label style="margin-top:0;">From Date (शुरुआत)</label><input type="date" id="svStartDate" onchange="renderBSDrill()" /></div>
+              <div><label style="margin-top:0;">To Date (आखिर)</label><input type="date" id="svEndDate" onchange="renderBSDrill()" /></div>
+              <div style="display:flex;align-items:flex-end;"><button type="button" class="blue" style="margin-top:0;" onclick="setStockVchAllDates()">All Dates</button></div>
+              <div style="display:flex;align-items:flex-end;"><button type="button" class="gray" style="margin-top:0;" onclick="stepBackBSDrill()">← Back to Items</button></div>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="bsDrillTable"><thead><tr id="bsDrillHead"></tr></thead><tbody id="bsDrillBody"></tbody><tfoot id="bsDrillFoot"></tfoot></table></div>
         </div>
       </div>
     </div>
@@ -436,8 +443,8 @@
   <script>
     const K_COMPANIES = "tally_erp_companies_v1", K_ACTIVE_CO = "tally_erp_active_co_v1", K_SYNC_CFG = "tally_erp_gsheet_sync_cfg_v1", K_LANG = "tally_erp_lang_v1";
     const I18N = {
-      hi: { appTitle: "Tally व्यापार खाता", coPrefix: "कंपनी: ", syncNow: "🔄 अभी सिंक करें", back: "← Back", navCompany: "कंपनी", navDashboard: "डैशबोर्ड", navEntry: "एंट्री", navDaybook: "डे बुक", navParty: "लेज़र (कैश व पार्टी)", navPNL: "P&L (Tally 9)", navBS: "बैलेंस शीट", navStock: "आइटम स्टॉक", navBackup: "सिंक व बैकअप", createCo: "नई कंपनी बनाएं", coName: "कंपनी का नाम", mobile: "मोबाइल नंबर", address: "पता", createOpenCo: "कंपनी बनाएं और खोलें", selectCo: "कंपनी चुनें", status: "स्थिति", open: "खोलें", active: "सक्रिय", openBtn: "खोलें", dashSummary: "डैशबोर्ड सारांश", cashBal: "Cash in Hand (कैश इन हैंड)", recvDr: "लेना / देनदार (Dr)", payCr: "देना / लेनदार (Cr)", totalSale: "कुल बिक्री (Sale)", recentEntries: "हाल की एंट्रीज़ (1 क्लिक = सेलेक्ट, 2 क्लिक = खोलें/एडिट)", voucherShort: "वाउचर", date: "तारीख", type: "प्रकार", party: "पार्टी", details: "विवरण", amount: "रकम", newEntry: "नई एंट्री", mode: "मोड", partyName: "पार्टी का नाम", plusLedger: "+ नया खाता", itemDetails: "आइटम विवरण (बैग, वज़न, रेट, रकम)", addItem: "+ आइटम", totalItemsAmt: "कुल आइटम रकम", exchMultiTitle: "बदले / रिटर्न आइटम", addExchItem: "+ बदला", totalExchAmt: "कुल बदले की रकम", exchItem: "बदला आइटम", bags: "बैग", bagWt: "बैग वज़न", totalWt: "कुल वज़न", rate: "रेट ₹", itemAmtCol: "आइटम रकम ₹", itemsShort: "आइटम", exchShort: "बदला / Exch", expLedger: "खर्च खाता", fromParty: "किस खाते से", toParty: "किस खाते में", quickLedger: "त्वरित नया खाता", name: "नाम", group: "ग्रुप", saveSelect: "सेव और चुनें", close: "बंद करें", note: "नोट / विवरण", saveEntry: "एंट्री सेव करें", deleteEntry: "डिलीट", daybookTitle: "डे बुक (1 क्लिक = सेलेक्ट, 2 क्लिक = खोलें)", searchPlaceholderLbl: "सर्च (नाम / वाउचर / आइटम)", actionCol: "कार्रवाई", startDate: "शुरुआत तारीख", endDate: "आखिरी तारीख", today: "आज", allDates: "सभी तारीखें", debitDr: "डेबिट (Dr)", creditCr: "क्रेडिट (Cr)", newEntryBtn: "+ नई एंट्री", editMasterBtn: "खाता एडिट", pdfPrint: "PDF / प्रिंट", particulars: "विवरण व नोट", weight: "वज़न", balance: "बैलेंस", createEditLedger: "नया खाता बनाएं / एडिट करें", openBal: "ओपनिंग बैलेंस ₹", openType: "प्रकार", saveLedger: "खाता सेव करें", cancel: "रद्द करें", ledgerListTitle: "खाता सूची (क्लिक करके लेज़र खोलें)", opening: "ओपनिंग", openingBF: "ओपनिंग बैलेंस (b/f)", closingLabel: "क्लोजिंग", bsTitle: "Balance Sheet (Tally ERP Style)", addEditItem: "आइटम जोड़ें / एडिट करें", openWt: "ओपनिंग वज़न", saveItem: "आइटम सेव करें", stockList: "स्टॉक सूची", inWt: "आवक", outWt: "जावक", closeWt: "बचा वज़न", sheetSync: "Google Sheet सिंक", autoSync: "ऑटो-सिंक चालू रखें", pullSheet: "⬇️ शीट से डेटा लाएं", pushSheet: "⬆️ शीट पर डेटा भेजें", offlineBackup: "ऑफ़लाइन बैकअप (.json)", dlBackup: "⬇️ बैकअप डाउनलोड करें", restoreBackup: "⬆️ बैकअप रिस्टोर करें", optSale: "बिक्री (Sale)", optPurchase: "खरीद (Purchase)", optReceipt: "प्राप्ति (Receipt)", optPayment: "भुगतान (Payment)", optExpense: "खर्च (Expense)", optTransfer: "पार्टी ट्रांसफर", noEntries: "इस खाते में कोई एंट्री नहीं है।" },
-      en: { appTitle: "Tally Accounting", coPrefix: "Company: ", syncNow: "🔄 Sync Now", back: "← Back", navCompany: "Company", navDashboard: "Dashboard", navEntry: "Entry", navDaybook: "Day Book", navParty: "Ledgers", navPNL: "P&L (Tally 9)", navBS: "Balance Sheet", navStock: "Item Stock", navBackup: "Sync & Backup", createCo: "Create Company", coName: "Company Name", mobile: "Mobile No.", address: "Address", createOpenCo: "Create & Open", selectCo: "Select Company", status: "Status", open: "Open", active: "Active", openBtn: "Open", dashSummary: "Dashboard Summary", cashBal: "Cash in Hand", recvDr: "Receivables (Dr)", payCr: "Payables (Cr)", totalSale: "Total Sale", recentEntries: "Recent Entries (1 Click = Select, 2 Clicks = Open)", voucherShort: "Vch No", date: "Date", type: "Type", party: "Party", details: "Details", amount: "Amount", newEntry: "New Entry", mode: "Mode", partyName: "Party Name", plusLedger: "+ New Ledger", itemDetails: "Item Details (Bags, Wt, Rate, Amt)", addItem: "+ Item", totalItemsAmt: "Total Items Amount", exchMultiTitle: "Exchange / Return Items", addExchItem: "+ Exch", totalExchAmt: "Total Exchange Amount", exchItem: "Exchange Item", bags: "Bags", bagWt: "Wt / Bag", totalWt: "Total Weight", rate: "Rate ₹", itemAmtCol: "Item Amt ₹", itemsShort: "Items", exchShort: "Exch", expLedger: "Expense Ledger", fromParty: "From Party", toParty: "To Party", quickLedger: "Quick New Ledger", name: "Name", group: "Group", saveSelect: "Save & Select", close: "Close", note: "Note / Narration", saveEntry: "Save Entry", deleteEntry: "Delete", daybookTitle: "Day Book (1 Click = Select, 2 Clicks = Open)", searchPlaceholderLbl: "Search (Name / Vch / Item)", actionCol: "Action", startDate: "Start Date", endDate: "End Date", today: "Today", allDates: "All Dates", debitDr: "Debit (Dr)", creditCr: "Credit (Cr)", newEntryBtn: "+ New Entry", editMasterBtn: "Edit Master", pdfPrint: "PDF / Print", particulars: "Particulars & Narration", weight: "Weight", balance: "Balance", createEditLedger: "Create / Edit Ledger", openBal: "Opening Balance ₹", openType: "Type", saveLedger: "Save Ledger", cancel: "Cancel", ledgerListTitle: "Ledger List (Click to Open)", opening: "Opening", openingBF: "Opening Balance (b/f)", closingLabel: "Closing", bsTitle: "Balance Sheet (Tally ERP Style)", addEditItem: "Add / Edit Item", openWt: "Opening Wt", saveItem: "Save Item", stockList: "Stock List", inWt: "In Wt", outWt: "Out Wt", closeWt: "Closing Wt", sheetSync: "Google Sheet Sync", autoSync: "Enable Auto-Sync", pullSheet: "⬇️ Pull from Sheet", pushSheet: "⬆️ Push to Sheet", offlineBackup: "Offline Backup (.json)", dlBackup: "⬇️ Download Backup", restoreBackup: "⬆️ Restore Backup", optSale: "Sale", optPurchase: "Purchase", optReceipt: "Receipt", optPayment: "Payment", optExpense: "Expense", optTransfer: "Party Transfer", noEntries: "No entries in this ledger." }
+      hi: { appTitle: "Tally व्यापार खाता", coPrefix: "कंपनी: ", syncNow: "🔄 अभी सिंक करें", back: "← Back", navCompany: "कंपनी", navDashboard: "डैशबोर्ड", navEntry: "एंट्री", navDaybook: "डे बुक", navParty: "लेज़र (कैश व पार्टी)", navPNL: "P&L (Tally 9)", navBS: "बैलेंस शीट", navStock: "आइटम स्टॉक", navBackup: "सिंक व बैकअप", createCo: "नई कंपनी बनाएं", coName: "कंपनी का नाम", mobile: "मोबाइल नंबर", address: "पता", createOpenCo: "कंपनी बनाएं और खोलें", selectCo: "कंपनी चुनें", status: "स्थिति", open: "खोलें", active: "सक्रिय", openBtn: "खोलें", dashSummary: "डैशबोर्ड सारांश", cashBal: "Cash in Hand (कैश इन हैंड)", recvDr: "लेना / देनदार (Dr)", payCr: "देना / लेनदार (Cr)", totalSale: "कुल बिक्री (Sale)", recentEntries: "हाल की एंट्रीज़ (1 क्लिक = सेलेक्ट, 2 क्लिक = खोलें/एडिट)", voucherShort: "वाउचर", date: "तारीख", type: "प्रकार", party: "पार्टी", details: "विवरण", amount: "रकम", newEntry: "नई एंट्री", mode: "मोड", partyName: "पार्टी का नाम", plusLedger: "+ नया खाता", itemDetails: "आइटम विवरण (बैग, वज़न, रेट, रकम)", addItem: "+ आइटम", totalItemsAmt: "कुल आइटम रकम", exchMultiTitle: "बदले / रिटर्न आइटम", addExchItem: "+ बदला", totalExchAmt: "कुल बदले की रकम", exchItem: "बदला आइटम", bags: "बैग", bagWt: "बैग वज़न", totalWt: "कुल वज़न", rate: "रेट ₹", itemAmtCol: "आइटम रकम ₹", itemsShort: "आइटम", exchShort: "बदला / Exch", expLedger: "खर्च खाता", fromParty: "किस खाते से", toParty: "किस खाते में", quickLedger: "त्वरित नया खाता", name: "नाम", group: "ग्रुप", saveSelect: "सेव और चुनें", close: "बंद करें", note: "नोट / विवरण", saveEntry: "एंट्री सेव करें", deleteEntry: "डिलीट", daybookTitle: "डे बुक (1 क्लिक = सेलेक्ट, 2 क्लिक = खोलें)", searchPlaceholderLbl: "सर्च (नाम / वाउचर / आइटम)", actionCol: "कार्रवाई", startDate: "शुरुआत तारीख", endDate: "आखिरी तारीख", today: "आज", allDates: "सभी तारीखें", debitDr: "डेबिट (Dr)", creditCr: "क्रेडिट (Cr)", newEntryBtn: "+ नई एंट्री", editMasterBtn: "खाता एडिट", pdfPrint: "PDF / प्रिंट", particulars: "विवरण व नोट", weight: "वज़न", balance: "बैलेंस", createEditLedger: "नया खाता बनाएं / एडिट करें", openBal: "ओपनिंग बैलेंस ₹", openType: "प्रकार", saveLedger: "खाता सेव करें", cancel: "रद्द करें", ledgerListTitle: "खाता सूची (क्लिक करके लेज़र खोलें)", opening: "ओपनिंग", openingBF: "ओपनिंग बैलेंस (b/f)", closingLabel: "क्लोजिंग", bsTitle: "Balance Sheet (Tally 9 Style)", addEditItem: "आइटम जोड़ें / एडिट करें", openWt: "ओपनिंग वज़न", saveItem: "आइटम सेव करें", stockList: "स्टॉक सूची", inWt: "आवक", outWt: "जावक", closeWt: "बचा वज़न", sheetSync: "Google Sheet सिंक", autoSync: "ऑटो-सिंक चालू रखें", pullSheet: "⬇️ शीट से डेटा लाएं", pushSheet: "⬆️ शीट पर डेटा भेजें", offlineBackup: "ऑफ़लाइन बैकअप (.json)", dlBackup: "⬇️ बैकअप डाउनलोड करें", restoreBackup: "⬆️ बैकअप रिस्टोर करें", optSale: "बिक्री (Sale)", optPurchase: "खरीद (Purchase)", optReceipt: "प्राप्ति (Receipt)", optPayment: "भुगतान (Payment)", optExpense: "खर्च (Expense)", optTransfer: "पार्टी ट्रांसफर", noEntries: "इस खाते में कोई एंट्री नहीं है।" },
+      en: { appTitle: "Tally Accounting", coPrefix: "Company: ", syncNow: "🔄 Sync Now", back: "← Back", navCompany: "Company", navDashboard: "Dashboard", navEntry: "Entry", navDaybook: "Day Book", navParty: "Ledgers", navPNL: "P&L (Tally 9)", navBS: "Balance Sheet", navStock: "Item Stock", navBackup: "Sync & Backup", createCo: "Create Company", coName: "Company Name", mobile: "Mobile No.", address: "Address", createOpenCo: "Create & Open", selectCo: "Select Company", status: "Status", open: "Open", active: "Active", openBtn: "Open", dashSummary: "Dashboard Summary", cashBal: "Cash in Hand", recvDr: "Receivables (Dr)", payCr: "Payables (Cr)", totalSale: "Total Sale", recentEntries: "Recent Entries (1 Click = Select, 2 Clicks = Open)", voucherShort: "Vch No", date: "Date", type: "Type", party: "Party", details: "Details", amount: "Amount", newEntry: "New Entry", mode: "Mode", partyName: "Party Name", plusLedger: "+ New Ledger", itemDetails: "Item Details (Bags, Wt, Rate, Amt)", addItem: "+ Item", totalItemsAmt: "Total Items Amount", exchMultiTitle: "Exchange / Return Items", addExchItem: "+ Exch", totalExchAmt: "Total Exchange Amount", exchItem: "Exchange Item", bags: "Bags", bagWt: "Wt / Bag", totalWt: "Total Weight", rate: "Rate ₹", itemAmtCol: "Item Amt ₹", itemsShort: "Items", exchShort: "Exch", expLedger: "Expense Ledger", fromParty: "From Party", toParty: "To Party", quickLedger: "Quick New Ledger", name: "Name", group: "Group", saveSelect: "Save & Select", close: "Close", note: "Note / Narration", saveEntry: "Save Entry", deleteEntry: "Delete", daybookTitle: "Day Book (1 Click = Select, 2 Clicks = Open)", searchPlaceholderLbl: "Search (Name / Vch / Item)", actionCol: "Action", startDate: "Start Date", endDate: "End Date", today: "Today", allDates: "All Dates", debitDr: "Debit (Dr)", creditCr: "Credit (Cr)", newEntryBtn: "+ New Entry", editMasterBtn: "Edit Master", pdfPrint: "PDF / Print", particulars: "Particulars & Narration", weight: "Weight", balance: "Balance", createEditLedger: "Create / Edit Ledger", openBal: "Opening Balance ₹", openType: "Type", saveLedger: "Save Ledger", cancel: "Cancel", ledgerListTitle: "Ledger List (Click to Open)", opening: "Opening", openingBF: "Opening Balance (b/f)", closingLabel: "Closing", bsTitle: "Balance Sheet (Tally 9 Style)", addEditItem: "Add / Edit Item", openWt: "Opening Wt", saveItem: "Save Item", stockList: "Stock List", inWt: "In Wt", outWt: "Out Wt", closeWt: "Closing Wt", sheetSync: "Google Sheet Sync", autoSync: "Enable Auto-Sync", pullSheet: "⬇️ Pull from Sheet", pushSheet: "⬆️ Push to Sheet", offlineBackup: "Offline Backup (.json)", dlBackup: "⬇️ Download Backup", restoreBackup: "⬆️ Restore Backup", optSale: "Sale", optPurchase: "Purchase", optReceipt: "Receipt", optPayment: "Payment", optExpense: "Expense", optTransfer: "Party Transfer", noEntries: "No entries in this ledger." }
     };
 
     let appLang = localStorage.getItem(K_LANG) === "en" ? "en" : "hi";
@@ -446,7 +453,7 @@
     function toggleAppLang() { appLang = appLang === "hi" ? "en" : "hi"; localStorage.setItem(K_LANG, appLang); applyAppLang(); }
 
     let itemRowSeq = 0, exchRowSeq = 0, autoSyncTimer = null, isSyncing = false, selectedEntryId = null;
-    let currentOpenedLedger = "", currentBSDrill = "", navHistory = [], pnlStack = [];
+    let currentOpenedLedger = "", currentBSDrill = "", navHistory = [], pnlStack = [], bsStack = [];
     const todayStr = new Date().toISOString().slice(0, 10);
     document.getElementById("eDate").value = todayStr;
     document.getElementById("dbStartDate").value = "";
@@ -461,6 +468,7 @@
     function applyNavState(st) {
       currentOpenedLedger = ""; currentBSDrill = "";
       document.getElementById("ledgerStatementBox").classList.add("hidden"); document.getElementById("ledgerMasterArea").classList.remove("hidden"); document.getElementById("bsDrillPanel").classList.add("hidden");
+      const mainWrap = document.getElementById("bsMainWrap"); if (mainWrap) mainWrap.classList.remove("hidden");
       document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === st.tab));
       document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "tab-" + st.tab));
       if (st.tab === "backup") syncCfgToInputs();
@@ -472,6 +480,7 @@
     function goBackGlobal() {
       const pnlView = document.getElementById("tab-pnl");
       if (pnlView && pnlView.classList.contains("active") && pnlStack.length) { stepBackPNLDrill(); return; }
+      if (bsStack.length) { stepBackBSDrill(); return; }
       if (currentBSDrill) { closeBSDrill(); return; }
       if (currentOpenedLedger) { closeLedgerStatement(); return; }
       const prev = navHistory.pop(); applyNavState(prev || { tab: "dashboard", ledger: "", drill: "" });
@@ -828,12 +837,12 @@
       const entries = sortEntriesAsc(getEntries()), parties = getParties(), items = getItems(), balMap = {};
       parties.forEach(p => balMap[p.name] = (p.openType === "CR" ? -1 : 1) * Number(p.openBal || 0));
       const cashKey = Object.keys(balMap).find(k => k.toLowerCase() === "cash") || "Cash"; balMap[cashKey] = getCashInHandBalance();
-      const stockMap = {}; items.forEach(i => stockMap[i.name] = { name: i.name, wtPerBag: i.wtPerBag || 0, rate: i.rate || 0, inWt: Number(i.openWt || 0), outWt: 0 });
+      const stockMap = {}; items.forEach(i => stockMap[i.name] = { name: i.name, wtPerBag: i.wtPerBag || 0, rate: i.rate || 0, inWt: Number(i.openWt || 0), outWt: 0, openWt: Number(i.openWt || 0) });
       let saleSum = 0, purchaseSum = 0, expenseSum = 0, saleWt = 0, purchaseWt = 0;
       entries.forEach(r => {
         const amt = Number(r.amount || 0), gross = Number(r.grossAmount || amt);
-        if (r.type === "SALE") { saleSum += gross; saleWt += Number(r.totalWt || 0); const d = getEntryPartyDelta(r); balMap[r.party] = (balMap[r.party] || 0) + d.net; (r.items || []).forEach(ln => { if (!stockMap[ln.item]) stockMap[ln.item] = { name: ln.item, wtPerBag: ln.wtPerBag || 0, rate: ln.rate || 0, inWt: 0, outWt: 0 }; stockMap[ln.item].outWt += Number(ln.totalWt || 0); }); }
-        else if (r.type === "PURCHASE") { purchaseSum += gross; purchaseWt += Number(r.totalWt || 0); const d = getEntryPartyDelta(r); balMap[r.party] = (balMap[r.party] || 0) + d.net; (r.items || []).forEach(ln => { if (!stockMap[ln.item]) stockMap[ln.item] = { name: ln.item, wtPerBag: ln.wtPerBag || 0, rate: ln.rate || 0, inWt: 0, outWt: 0 }; stockMap[ln.item].inWt += Number(ln.totalWt || 0); }); }
+        if (r.type === "SALE") { saleSum += gross; saleWt += Number(r.totalWt || 0); const d = getEntryPartyDelta(r); balMap[r.party] = (balMap[r.party] || 0) + d.net; (r.items || []).forEach(ln => { if (!stockMap[ln.item]) stockMap[ln.item] = { name: ln.item, wtPerBag: ln.wtPerBag || 0, rate: ln.rate || 0, inWt: 0, outWt: 0, openWt: 0 }; stockMap[ln.item].outWt += Number(ln.totalWt || 0); }); }
+        else if (r.type === "PURCHASE") { purchaseSum += gross; purchaseWt += Number(r.totalWt || 0); const d = getEntryPartyDelta(r); balMap[r.party] = (balMap[r.party] || 0) + d.net; (r.items || []).forEach(ln => { if (!stockMap[ln.item]) stockMap[ln.item] = { name: ln.item, wtPerBag: ln.wtPerBag || 0, rate: ln.rate || 0, inWt: 0, outWt: 0, openWt: 0 }; stockMap[ln.item].inWt += Number(ln.totalWt || 0); }); }
         else if (r.type === "RECEIPT") balMap[r.party] = (balMap[r.party] || 0) - amt;
         else if (r.type === "PAYMENT") balMap[r.party] = (balMap[r.party] || 0) + amt;
         else if (r.type === "EXPENSE") expenseSum += amt;
@@ -844,28 +853,245 @@
 
     function openPNLDrill(step) { pnlStack.push(step); renderPNLDrill(); }
     function stepBackPNLDrill() { pnlStack.pop(); renderPNLDrill(); }
+    function setPNLStockAllDates() {
+      const s = document.getElementById("pnlSvStart"), e = document.getElementById("pnlSvEnd");
+      if (s) s.value = "";
+      if (e) e.value = "";
+      renderPNLDrill();
+    }
     function renderPNLDrill() {
       const panel = document.getElementById("pnlDrillPanel"); if (!pnlStack.length) { panel.classList.add("hidden"); return; } panel.classList.remove("hidden");
       const cur = pnlStack[pnlStack.length - 1], { entries, stockMap, saleSum, purchaseSum, expenseSum } = computeStateMaps();
       const head = document.getElementById("pnlDrillHead"), body = document.getElementById("pnlDrillBody"), crumb = document.getElementById("pnlCrumb");
-      if (cur.level === "GROUP") { crumb.textContent = `P&L > Group Summary (${cur.kind})`; document.getElementById("pnlDrillTitle").textContent = "Group Summary"; head.innerHTML = "<th>Particulars</th><th>Debit</th><th>Credit</th>"; if (cur.kind === "SALE") body.innerHTML = `<tr class="clickable-row" onclick="openPNLDrill({level:'MONTH',type:'SALE',label:'Sales A/c'})"><td><span class="link-txt">Sales A/c</span></td><td>-</td><td class="col-cr">₹${fmt(saleSum)}</td></tr>`; else if (cur.kind === "PURCHASE") body.innerHTML = `<tr class="clickable-row" onclick="openPNLDrill({level:'MONTH',type:'PURCHASE',label:'Purchase A/c'})"><td><span class="link-txt">Purchase A/c</span></td><td class="col-dr">₹${fmt(purchaseSum)}</td><td>-</td></tr>`; else if (cur.kind === "EXPENSE") body.innerHTML = `<tr class="clickable-row" onclick="openPNLDrill({level:'MONTH',type:'EXPENSE',label:'Indirect Expenses'})"><td><span class="link-txt">Indirect Expenses</span></td><td class="col-dr">₹${fmt(expenseSum)}</td><td>-</td></tr>`; else { const rows = Object.values(stockMap).map(s => ({ ...s, closeWt: s.inWt - s.outWt })).filter(s => Math.abs(s.closeWt) > 0.0001); body.innerHTML = rows.map(s => `<tr class="clickable-row" onclick="navigateTab('stock')"><td><span class="link-txt">${s.name}</span></td><td>${fmt(s.closeWt)} Wt</td><td>₹${fmt(s.closeWt * (s.rate || 0))}</td></tr>`).join("") || `<tr><td colspan="3">No stock items.</td></tr>`; } return; }
       const months = ["04","05","06","07","08","09","10","11","12","01","02","03"], mNames = { "04":"April","05":"May","06":"June","07":"July","08":"August","09":"September","10":"October","11":"November","12":"December","01":"January","02":"February","03":"March" };
+
+      if (cur.level === "GROUP") {
+        if (cur.kind === "STOCK") {
+          crumb.textContent = "Profit & Loss A/c → Stock Summary (Click Item for Monthly Summary & Vouchers)";
+          document.getElementById("pnlDrillTitle").textContent = "Stock Summary";
+          head.innerHTML = "<th>Particulars (Item)</th><th>Quantity (Wt)</th><th>Rate ₹</th><th>Closing Value ₹</th>";
+          const rows = Object.values(stockMap).map(s => ({ ...s, closeWt: s.inWt - s.outWt }));
+          let totVal = 0;
+          body.innerHTML = rows.map(s => {
+            const val = s.closeWt * (s.rate || 0); totVal += val;
+            return `<tr class="clickable-row" onclick="openPNLDrill({level:'STOCK_MONTH',itemName:'${encodeURIComponent(s.name)}'})"><td><span class="link-txt">${s.name}</span></td><td class="${s.closeWt >= 0 ? "bal-recv" : "bal-pay"}">${fmt(s.closeWt)} kg</td><td>₹${fmt(s.rate)}</td><td>₹${fmt(val)}</td></tr>`;
+          }).join("") + `<tr class="bf-row"><td>Grand Total</td><td>-</td><td>-</td><td>₹${fmt(totVal)}</td></tr>`;
+          return;
+        }
+        crumb.textContent = `Profit & Loss A/c → Group Summary (${cur.kind})`;
+        document.getElementById("pnlDrillTitle").textContent = "Group Summary";
+        head.innerHTML = "<th>Particulars</th><th>Debit</th><th>Credit</th>";
+        if (cur.kind === "SALE") body.innerHTML = `<tr class="clickable-row" onclick="openPNLDrill({level:'MONTH',type:'SALE',label:'Sales A/c'})"><td><span class="link-txt">Sales A/c</span></td><td>-</td><td class="col-cr">₹${fmt(saleSum)}</td></tr>`;
+        else if (cur.kind === "PURCHASE") body.innerHTML = `<tr class="clickable-row" onclick="openPNLDrill({level:'MONTH',type:'PURCHASE',label:'Purchase A/c'})"><td><span class="link-txt">Purchase A/c</span></td><td class="col-dr">₹${fmt(purchaseSum)}</td><td>-</td></tr>`;
+        else if (cur.kind === "EXPENSE") body.innerHTML = `<tr class="clickable-row" onclick="openPNLDrill({level:'MONTH',type:'EXPENSE',label:'Indirect Expenses'})"><td><span class="link-txt">Indirect Expenses</span></td><td class="col-dr">₹${fmt(expenseSum)}</td><td>-</td></tr>`;
+        return;
+      }
+
+      if (cur.level === "STOCK_MONTH") {
+        const itemName = decodeURIComponent(cur.itemName);
+        crumb.textContent = `Profit & Loss A/c → Stock Summary → ${itemName} (Stock Item Monthly Summary)`;
+        document.getElementById("pnlDrillTitle").textContent = `Stock Item: ${itemName} — Monthly Summary (Click Month or All Vouchers)`;
+        head.innerHTML = "<th>Month</th><th>Inwards (Qty / Value)</th><th>Outwards (Qty / Value)</th><th>Closing Balance</th>";
+        const im = getItems().find(i => i.name.toLowerCase() === itemName.toLowerCase()) || { openWt: 0, rate: 0 };
+        let runQty = Number(im.openWt || 0), totInQ = 0, totInV = 0, totOutQ = 0, totOutV = 0;
+        const opRow = `<tr class="bf-row clickable-row" onclick="openPNLDrill({level:'STOCK_VOUCHERS',itemName:'${encodeURIComponent(itemName)}',mm:''})"><td><span class="link-txt">Opening Balance (View All Vouchers)</span></td><td>${fmt(runQty)} kg</td><td>-</td><td>${fmt(runQty)} kg</td></tr>`;
+        const mRows = months.map(mm => {
+          let inQ = 0, inV = 0, outQ = 0, outV = 0;
+          entries.forEach(r => {
+            if ((r.type !== "SALE" && r.type !== "PURCHASE") || String(r.date || "").split("-")[1] !== mm) return;
+            (r.items || []).forEach(ln => {
+              if (!ln.item || ln.item.toLowerCase() !== itemName.toLowerCase()) return;
+              const q = Number(ln.totalWt || 0), a = Number(ln.amount || (q * Number(ln.rate || 0)));
+              if (r.type === "PURCHASE") { inQ += q; inV += a; } else { outQ += q; outV += a; }
+            });
+          });
+          runQty += (inQ - outQ); totInQ += inQ; totInV += inV; totOutQ += outQ; totOutV += outV;
+          return `<tr class="clickable-row" onclick="openPNLDrill({level:'STOCK_VOUCHERS',itemName:'${encodeURIComponent(itemName)}',mm:'${mm}'})"><td><span class="link-txt">${mNames[mm]}</span></td><td>${inQ ? `${fmt(inQ)} kg (₹${fmt(inV)})` : "-"}</td><td>${outQ ? `${fmt(outQ)} kg (₹${fmt(outV)})` : "-"}</td><td><strong>${fmt(runQty)} kg</strong></td></tr>`;
+        }).join("");
+        const totRow = `<tr class="bf-row clickable-row" onclick="openPNLDrill({level:'STOCK_VOUCHERS',itemName:'${encodeURIComponent(itemName)}',mm:''})"><td><span class="link-txt">Grand Total (All Vouchers)</span></td><td>${fmt(totInQ)} kg (₹${fmt(totInV)})</td><td>${fmt(totOutQ)} kg (₹${fmt(totOutV)})</td><td>${fmt(runQty)} kg</td></tr>`;
+        body.innerHTML = opRow + mRows + totRow;
+        return;
+      }
+
+      if (cur.level === "STOCK_VOUCHERS") {
+        const itemName = decodeURIComponent(cur.itemName);
+        crumb.innerHTML = `Profit & Loss A/c → Stock Summary → ${itemName} → Stock Vouchers ${cur.mm ? "(" + mNames[cur.mm] + ")" : "(All)"} &nbsp;|&nbsp; From: <input type="date" id="pnlSvStart" value="${cur.sD || ""}" style="width:auto;display:inline-block;" onchange="pnlStack[pnlStack.length-1].sD=this.value;renderPNLDrill();" /> To: <input type="date" id="pnlSvEnd" value="${cur.eD || ""}" style="width:auto;display:inline-block;" onchange="pnlStack[pnlStack.length-1].eD=this.value;renderPNLDrill();" /> <button type="button" class="mini blue" onclick="pnlStack[pnlStack.length-1].sD='';pnlStack[pnlStack.length-1].eD='';pnlStack[pnlStack.length-1].mm='';renderPNLDrill();">All Dates</button>`;
+        document.getElementById("pnlDrillTitle").textContent = `Stock Vouchers — ${itemName}`;
+        head.innerHTML = "<th>Date</th><th>Particulars</th><th>Vch Type</th><th>Vch No</th><th>Inwards (Qty / Rate / Value)</th><th>Outwards (Qty / Rate / Value)</th><th>Closing Qty</th>";
+        const sD = cur.sD || "", eD = cur.eD || "";
+        const im = getItems().find(i => i.name.toLowerCase() === itemName.toLowerCase()) || { openWt: 0, rate: 0 };
+        let opQty = Number(im.openWt || 0), opVal = opQty * Number(im.rate || 0);
+        const rows = [];
+        let totInQty = 0, totInVal = 0, totOutQty = 0, totOutVal = 0;
+
+        entries.forEach(r => {
+          if (r.type !== "SALE" && r.type !== "PURCHASE") return;
+          (r.items || []).forEach(ln => {
+            if (!ln.item || ln.item.toLowerCase() !== itemName.toLowerCase()) return;
+            const qty = Number(ln.totalWt || 0), amt = Number(ln.amount || (qty * Number(ln.rate || 0))), rate = qty > 0 ? (amt / qty) : Number(ln.rate || 0);
+            if (cur.mm && !sD && !eD && String(r.date || "").split("-")[1] !== cur.mm) return;
+            if (sD && r.date && r.date < sD) {
+              if (r.type === "PURCHASE") { opQty += qty; opVal += amt; } else { opQty -= qty; opVal -= amt; }
+              return;
+            }
+            if (eD && r.date && r.date > eD) return;
+            rows.push({ r, qty, rate, amt });
+          });
+        });
+
+        let runQty = opQty;
+        const opRate = opQty > 0 ? (opVal / opQty) : Number(im.rate || 0);
+        const opHtml = `<tr class="bf-row"><td>${sD ? fmtDateDMY(sD) : "-"}</td><td>Opening Balance</td><td>-</td><td>-</td><td>${fmt(opQty)} kg @ ₹${fmt(opRate)} = ₹${fmt(opVal)}</td><td>-</td><td>${fmt(runQty)} kg</td></tr>`;
+        const txHtml = rows.map(({ r, qty, rate, amt }) => {
+          const isIn = r.type === "PURCHASE";
+          if (isIn) { runQty += qty; totInQty += qty; totInVal += amt; } else { runQty -= qty; totOutQty += qty; totOutVal += amt; }
+          const sel = selectedEntryId === r.id ? "selected-row" : "";
+          return `<tr class="clickable-row ${sel}" data-eid="${r.id}"><td>${fmtDateDMY(r.date)}</td><td>${r.party || "-"}</td><td>${r.type}</td><td><strong>${r.voucherNo || "-"}</strong></td><td>${isIn ? `${fmt(qty)} kg | ₹${fmt(rate)} | ₹${fmt(amt)}` : "-"}</td><td>${!isIn ? `${fmt(qty)} kg | ₹${fmt(rate)} | ₹${fmt(amt)}` : "-"}</td><td>${fmt(runQty)} kg</td></tr>`;
+        }).join("");
+        const avgInRate = totInQty > 0 ? (totInVal / totInQty) : 0, avgOutRate = totOutQty > 0 ? (totOutVal / totOutQty) : 0;
+        const totHtml = `<tr class="bf-row"><td colspan="4">Totals &amp; Average Rate</td><td>${fmt(totInQty)} kg | Avg ₹${fmt(avgInRate)} | ₹${fmt(totInVal)}</td><td>${fmt(totOutQty)} kg | Avg ₹${fmt(avgOutRate)} | ₹${fmt(totOutVal)}</td><td>Closing: ${fmt(runQty)} kg</td></tr>`;
+        body.innerHTML = opHtml + (txHtml || `<tr><td colspan="7">No vouchers in selected period.</td></tr>`) + totHtml;
+        return;
+      }
+
       if (cur.level === "MONTH") { crumb.textContent = `P&L > Group Summary > ${cur.label} (Monthly Summary)`; document.getElementById("pnlDrillTitle").textContent = `${cur.label} — Monthly Summary`; head.innerHTML = "<th>Month</th><th>Qty / Wt</th><th>Amount</th>"; body.innerHTML = months.map(mm => { const list = entries.filter(r => r.type === cur.type && String(r.date || "").split("-")[1] === mm); const amt = list.reduce((s, r) => s + Number(r.grossAmount || r.amount || 0), 0), wt = list.reduce((s, r) => s + Number(r.totalWt || 0), 0); return `<tr class="clickable-row" onclick="openPNLDrill({level:'VOUCHERS',type:'${cur.type}',mm:'${mm}',label:'${cur.label} — ${mNames[mm]}'})"><td><span class="link-txt">${mNames[mm]}</span></td><td>${wt ? fmt(wt) + " Wt" : "-"}</td><td>₹${fmt(amt)}</td></tr>`; }).join(""); return; }
       if (cur.level === "VOUCHERS") { crumb.textContent = `P&L > ${cur.label} (Ledger Vouchers + Qty)`; document.getElementById("pnlDrillTitle").textContent = `${cur.label} — Vouchers`; head.innerHTML = "<th>Date</th><th>Particulars</th><th>Items &amp; Qty</th><th>Vch No</th><th>Amount</th>"; const list = entries.filter(r => r.type === cur.type && String(r.date || "").split("-")[1] === cur.mm); body.innerHTML = list.map(r => { const qtyTxt = (r.items && r.items.length) ? r.items.map(ln => `${ln.item}: ${fmt(ln.bags)}B / ${fmt(ln.totalWt)}Wt`).join("; ") : (r.item || "-"); const sel = selectedEntryId === r.id ? "selected-row" : ""; return `<tr class="clickable-row ${sel}" data-eid="${r.id}"><td>${fmtDateDMY(r.date)}</td><td>${r.party || "-"}</td><td>${qtyTxt}</td><td><strong>${r.voucherNo || "-"}</strong></td><td>₹${fmt(r.grossAmount || r.amount)}</td></tr>`; }).join("") || `<tr><td colspan="5">No vouchers in this month.</td></tr>`; }
     }
 
     function openBSDrill(groupKey, recordHistory = true) {
-      if (recordHistory) pushNav(); currentBSDrill = groupKey;
-      const { parties, balMap, stockMap } = computeStateMaps(), panel = document.getElementById("bsDrillPanel"), head = document.getElementById("bsDrillHead"), body = document.getElementById("bsDrillBody");
+      if (recordHistory) pushNav();
+      currentBSDrill = groupKey;
+      bsStack = [{ level: groupKey }];
+      renderBSDrill();
+    }
+    function pushBSDrill(step) { bsStack.push(step); renderBSDrill(); }
+    function stepBackBSDrill() {
+      bsStack.pop();
+      if (!bsStack.length) { closeBSDrill(); return; }
+      currentBSDrill = bsStack[bsStack.length - 1].level;
+      renderBSDrill();
+    }
+    function closeBSDrill() {
+      currentBSDrill = "";
+      bsStack = [];
+      document.getElementById("bsDrillPanel").classList.add("hidden");
+      const mainWrap = document.getElementById("bsMainWrap");
+      if (mainWrap) mainWrap.classList.remove("hidden");
+    }
+    function setStockVchAllDates() {
+      document.getElementById("svStartDate").value = "";
+      document.getElementById("svEndDate").value = "";
+      renderBSDrill();
+    }
+    function renderBSDrill() {
+      const panel = document.getElementById("bsDrillPanel");
+      const mainWrap = document.getElementById("bsMainWrap");
+      const dateBar = document.getElementById("bsStockDateBar");
+      const foot = document.getElementById("bsDrillFoot");
+      const tbl = document.getElementById("bsDrillTable");
+      if (tbl) tbl.classList.remove("tally-sv-table");
+      if (!bsStack.length) {
+        panel.classList.add("hidden");
+        if (mainWrap) mainWrap.classList.remove("hidden");
+        return;
+      }
+      if (mainWrap) mainWrap.classList.add("hidden");
       panel.classList.remove("hidden");
-      if (groupKey === "STOCK") { document.getElementById("bsDrillTitle").textContent = "Stock Summary (Plus / Minus Only — Zero Hidden)"; head.innerHTML = "<th>Item</th><th>Status</th><th>Closing Wt</th><th>Rate ₹</th><th>Value</th>"; const rows = Object.values(stockMap).map(s => ({ ...s, closeWt: s.inWt - s.outWt })).filter(s => Math.abs(s.closeWt) > 0.0001); body.innerHTML = rows.map(s => `<tr class="clickable-row" onclick="navigateTab('stock')"><td><span class="link-txt">${s.name}</span></td><td class="${s.closeWt >= 0 ? "bal-recv" : "bal-pay"}">${s.closeWt >= 0 ? "PLUS (+)" : "MINUS (-)"}</td><td>${fmt(s.closeWt)}</td><td>₹${fmt(s.rate)}</td><td>₹${fmt(s.closeWt * (s.rate || 0))}</td></tr>`).join("") || `<tr><td colspan="5">No non-zero stock.</td></tr>`; return; }
-      if (groupKey === "PNL") { navigateTab("pnl"); return; }
-      const labels = { CAPITAL: "Capital Account", LOANS: "Loans (Liability)", CURRENT_LIAB: "Current Liabilities", CURRENT_ASSETS: "Current Assets" };
-      document.getElementById("bsDrillTitle").textContent = labels[groupKey] || groupKey; head.innerHTML = "<th>Ledger Name</th><th>Group</th><th>Balance</th>"; const list = [];
-      Object.entries(balMap).forEach(([name, bal]) => { const pm = parties.find(x => x.name === name) || {}, grp = pm.group || (bal < 0 ? "SUNDRY_CREDITORS" : "SUNDRY_DEBTORS"); if (groupKey === "CAPITAL" && grp === "CAPITAL") list.push({ name, grp, bal }); else if (groupKey === "LOANS" && grp === "LOANS") list.push({ name, grp, bal }); else if (groupKey === "CURRENT_LIAB" && bal < 0 && grp !== "CAPITAL" && grp !== "LOANS") list.push({ name, grp, bal }); else if (groupKey === "CURRENT_ASSETS" && bal > 0 && grp !== "CAPITAL" && grp !== "LOANS") list.push({ name, grp, bal }); });
+      dateBar.classList.add("hidden");
+      foot.innerHTML = "";
+      const cur = bsStack[bsStack.length - 1];
+      const { entries, parties, balMap, cashKey, stockMap } = computeStateMaps();
+      const head = document.getElementById("bsDrillHead"), body = document.getElementById("bsDrillBody"), crumb = document.getElementById("bsCrumb");
+
+      if (cur.level === "PNL") { navigateTab("pnl"); return; }
+
+      if (cur.level === "CURRENT_ASSETS") {
+        crumb.textContent = "Gateway of Tally → Balance Sheet → Current Assets (Group Summary)";
+        document.getElementById("bsDrillTitle").textContent = "Group Summary — Current Assets";
+        head.innerHTML = "<th>Particulars</th><th>Closing Balance</th>";
+        let closeStockVal = 0; Object.values(stockMap).forEach(s => { const cw = s.inWt - s.outWt; if (Math.abs(cw) > 0.0001) closeStockVal += cw * (s.rate || 0); });
+        let debtorsSum = 0; Object.entries(balMap).forEach(([k, v]) => { if (k === cashKey) return; const pm = parties.find(x => x.name === k) || {}, grp = pm.group || (v < 0 ? "SUNDRY_CREDITORS" : "SUNDRY_DEBTORS"); if (v > 0 && grp !== "CAPITAL" && grp !== "LOANS") debtorsSum += v; });
+        const cashBal = balMap[cashKey] || 0;
+        body.innerHTML = `
+          <tr class="clickable-row" onclick="pushBSDrill({level:'STOCK'})"><td><span class="link-txt">Closing Stock</span></td><td><strong>₹${fmt(closeStockVal)}</strong></td></tr>
+          <tr class="clickable-row" onclick="pushBSDrill({level:'SUNDRY_DEBTORS'})"><td><span class="link-txt">Sundry Debtors</span></td><td class="bal-recv"><strong>₹${fmt(debtorsSum)} Dr</strong></td></tr>
+          <tr class="clickable-row" data-pname="${encodeURIComponent(cashKey)}"><td><span class="link-txt">Cash-in-hand</span></td><td><strong>₹${fmt(Math.abs(cashBal))} ${cashBal >= 0 ? "Cr" : "Dr"}</strong></td></tr>
+        `;
+        foot.innerHTML = `<tr class="bf-row"><td>Grand Total</td><td>₹${fmt(closeStockVal + debtorsSum + Math.max(0, cashBal))}</td></tr>`;
+        return;
+      }
+
+      if (cur.level === "STOCK") {
+        crumb.textContent = "Balance Sheet → Current Assets → Stock Summary";
+        document.getElementById("bsDrillTitle").textContent = "Stock Summary (Click Item for Vouchers)";
+        head.innerHTML = "<th>Particulars (Item)</th><th>Quantity (Wt)</th><th>Rate ₹</th><th>Value ₹</th>";
+        const rows = Object.values(stockMap).map(s => ({ ...s, closeWt: s.inWt - s.outWt }));
+        let totVal = 0;
+        body.innerHTML = rows.map(s => {
+          const val = s.closeWt * (s.rate || 0); totVal += val;
+          return `<tr class="clickable-row" onclick="pushBSDrill({level:'STOCK_ITEM', itemName:'${encodeURIComponent(s.name)}'})"><td><span class="link-txt">${s.name}</span></td><td class="${s.closeWt >= 0 ? "bal-recv" : "bal-pay"}">${fmt(s.closeWt)} kg</td><td>₹${fmt(s.rate)}</td><td>₹${fmt(val)}</td></tr>`;
+        }).join("") || `<tr><td colspan="4">No stock items.</td></tr>`;
+        foot.innerHTML = `<tr class="bf-row"><td>Grand Total</td><td>-</td><td>-</td><td>₹${fmt(totVal)}</td></tr>`;
+        return;
+      }
+
+      if (cur.level === "STOCK_ITEM") {
+        const itemName = decodeURIComponent(cur.itemName);
+        if (tbl) tbl.classList.add("tally-sv-table");
+        dateBar.classList.remove("hidden");
+        crumb.textContent = `Balance Sheet → Stock Summary → ${itemName} (Stock Vouchers)`;
+        document.getElementById("bsDrillTitle").textContent = `Stock Item: ${itemName}`;
+        head.innerHTML = "<th>Date</th><th>Particulars</th><th>Type</th><th>Vch</th><th>In Qty</th><th>In Rate</th><th>In Val</th><th>Out Qty</th><th>Out Rate</th><th>Out Val</th><th>Closing</th>";
+        const sD = document.getElementById("svStartDate").value, eD = document.getElementById("svEndDate").value;
+        const im = getItems().find(i => i.name.toLowerCase() === itemName.toLowerCase()) || { openWt: 0, rate: 0 };
+        let opQty = Number(im.openWt || 0), opVal = opQty * Number(im.rate || 0);
+        const rows = [];
+        let totInQty = 0, totInVal = 0, totOutQty = 0, totOutVal = 0;
+
+        entries.forEach(r => {
+          if (r.type !== "SALE" && r.type !== "PURCHASE") return;
+          (r.items || []).forEach(ln => {
+            if (!ln.item || ln.item.toLowerCase() !== itemName.toLowerCase()) return;
+            const qty = Number(ln.totalWt || 0), amt = Number(ln.amount || (qty * Number(ln.rate || 0))), rate = qty > 0 ? (amt / qty) : Number(ln.rate || 0);
+            if (sD && r.date && r.date < sD) {
+              if (r.type === "PURCHASE") { opQty += qty; opVal += amt; } else { opQty -= qty; opVal -= amt; }
+              return;
+            }
+            if (eD && r.date && r.date > eD) return;
+            rows.push({ r, qty, rate, amt });
+          });
+        });
+
+        let runQty = opQty;
+        const opRate = opQty > 0 ? (opVal / opQty) : Number(im.rate || 0);
+        const opHtml = `<tr class="bf-row"><td>${sD ? fmtDateDMY(sD) : "-"}</td><td class="sv-part">Opening Balance</td><td>-</td><td>-</td><td>${fmt(opQty)}</td><td>${fmt(opRate)}</td><td>${fmt(opVal)}</td><td>-</td><td>-</td><td>-</td><td>${fmt(runQty)} kg</td></tr>`;
+        const txHtml = rows.map(({ r, qty, rate, amt }) => {
+          const isIn = r.type === "PURCHASE";
+          if (isIn) { runQty += qty; totInQty += qty; totInVal += amt; } else { runQty -= qty; totOutQty += qty; totOutVal += amt; }
+          const sel = selectedEntryId === r.id ? "selected-row" : "";
+          return `<tr class="clickable-row ${sel}" data-eid="${r.id}"><td>${fmtDateDMY(r.date)}</td><td class="sv-part">${r.party || "-"}</td><td>${r.type === "PURCHASE" ? "Purch" : "Sale"}</td><td><strong>${r.voucherNo || "-"}</strong></td><td>${isIn ? fmt(qty) : "-"}</td><td>${isIn ? fmt(rate) : "-"}</td><td>${isIn ? fmt(amt) : "-"}</td><td>${!isIn ? fmt(qty) : "-"}</td><td>${!isIn ? fmt(rate) : "-"}</td><td>${!isIn ? fmt(amt) : "-"}</td><td>${fmt(runQty)} kg</td></tr>`;
+        }).join("");
+        const avgInRate = totInQty > 0 ? (totInVal / totInQty) : 0, avgOutRate = totOutQty > 0 ? (totOutVal / totOutQty) : 0;
+        body.innerHTML = opHtml + (txHtml || `<tr><td colspan="11">No vouchers in selected period.</td></tr>`);
+        foot.innerHTML = `<tr class="bf-row"><td colspan="4">Totals &amp; Avg Rate</td><td>${fmt(totInQty)}</td><td>${fmt(avgInRate)}</td><td>${fmt(totInVal)}</td><td>${fmt(totOutQty)}</td><td>${fmt(avgOutRate)}</td><td>${fmt(totOutVal)}</td><td>${fmt(runQty)} kg</td></tr>`;
+        return;
+      }
+
+      const labels = { CAPITAL: "Capital Account", LOANS: "Loans (Liability)", CURRENT_LIAB: "Current Liabilities", SUNDRY_DEBTORS: "Sundry Debtors" };
+      crumb.textContent = `Balance Sheet → ${labels[cur.level] || cur.level}`;
+      document.getElementById("bsDrillTitle").textContent = labels[cur.level] || cur.level;
+      head.innerHTML = "<th>Ledger Name</th><th>Group</th><th>Balance</th>";
+      const list = [];
+      Object.entries(balMap).forEach(([name, bal]) => {
+        if (cur.level === "SUNDRY_DEBTORS" && name === cashKey) return;
+        const pm = parties.find(x => x.name === name) || {}, grp = pm.group || (bal < 0 ? "SUNDRY_CREDITORS" : "SUNDRY_DEBTORS");
+        if (cur.level === "CAPITAL" && grp === "CAPITAL") list.push({ name, grp, bal });
+        else if (cur.level === "LOANS" && grp === "LOANS") list.push({ name, grp, bal });
+        else if (cur.level === "CURRENT_LIAB" && bal < 0 && grp !== "CAPITAL" && grp !== "LOANS") list.push({ name, grp, bal });
+        else if (cur.level === "SUNDRY_DEBTORS" && bal > 0 && grp !== "CAPITAL" && grp !== "LOANS") list.push({ name, grp, bal });
+      });
       body.innerHTML = list.map(x => `<tr class="clickable-row" data-pname="${encodeURIComponent(x.name)}"><td><span class="link-txt">${x.name}</span></td><td>${x.grp}</td><td class="${x.bal >= 0 ? "bal-recv" : "bal-pay"}">₹${fmt(Math.abs(x.bal))} ${x.bal >= 0 ? "Dr" : "Cr"}</td></tr>`).join("") || `<tr><td colspan="3">No ledgers in this group.</td></tr>`;
     }
-    function closeBSDrill() { currentBSDrill = ""; document.getElementById("bsDrillPanel").classList.add("hidden"); }
 
     function saveItemMaster() { const name = document.getElementById("iName").value.trim(); if (!name) return; const l = getItems().filter(i => i.name.toLowerCase() !== name.toLowerCase()); l.push({ name, wtPerBag: parseFloat(document.getElementById("iWtBag").value) || 0, rate: parseFloat(document.getElementById("iRate").value) || 0, openWt: parseFloat(document.getElementById("iOpenWt").value) || 0 }); setItems(l); document.getElementById("iName").value = ""; }
 
@@ -917,7 +1143,7 @@
       document.getElementById("bsLiabTotal").textContent = "₹" + fmt(capSum + loanSum + curLiabSum + (netPnl > 0 ? netPnl : 0)); document.getElementById("bsAssetTotal").textContent = "₹" + fmt(curAssetSum + closeStockVal + (netPnl < 0 ? Math.abs(netPnl) : 0));
       document.getElementById("stockTableBody").innerHTML = stockArr.map(s => { const cw = s.inWt - s.outWt; return `<tr><td><strong>${s.name}</strong></td><td>${fmt(s.wtPerBag)}</td><td>₹${fmt(s.rate)}</td><td>${fmt(s.inWt)}</td><td>${fmt(s.outWt)}</td><td class="${cw >= 0 ? "bal-recv" : "bal-pay"}"><strong>${fmt(cw)}</strong></td><td>₹${fmt(cw * (s.rate || 0))}</td></tr>`; }).join("");
       if (currentOpenedLedger && !document.getElementById("ledgerStatementBox").classList.contains("hidden")) renderLedgerStatementContent(currentOpenedLedger);
-      if (currentBSDrill && !document.getElementById("bsDrillPanel").classList.contains("hidden")) openBSDrill(currentBSDrill, false);
+      if (bsStack.length && !document.getElementById("bsDrillPanel").classList.contains("hidden")) renderBSDrill();
       if (pnlStack.length && !document.getElementById("pnlDrillPanel").classList.contains("hidden")) renderPNLDrill();
       renderSyncStatusUI();
     }
