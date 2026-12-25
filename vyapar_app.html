@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tally व्यापार खाता</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #e8eef5; margin: 0; color: #0f172a; overflow-x: hidden; }
+    .topbar { background: #0f172a; color: #fff; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar h2 { margin: 0; font-size: 15px; color: #fff; }
+    .co-badge { background: #1e293b; border: 1px solid #475569; padding: 2px 8px; border-radius: 5px; font-size: 11px; color: #a7f3d0; font-weight: bold; }
+    .sync-pill { background: #1e293b; border: 1px solid #38bdf8; padding: 2px 8px; border-radius: 5px; font-size: 11px; color: #bae6fd; font-weight: bold; }
+    .nav { background: #1e293b; padding: 5px 10px; display: flex; gap: 5px; flex-wrap: wrap; border-bottom: 2px solid #0d9488; align-items: center; }
+    .nav button { width: auto; margin: 0; padding: 4px 8px; background: #334155; color: #fff; border: none; border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer; }
+    .nav button.active { background: #0d9488; color: #fff; }
+    .nav button.back-nav { background: #475569; }
+    .lang-btn { width: auto; margin: 0; padding: 4px 9px; background: #0d9488; color: #fff; border: none; border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer; }
+    .container { padding: 8px 10px; max-width: 1380px; margin: auto; box-sizing: border-box; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .box { background: #fff; padding: 9px 11px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 8px; box-sizing: border-box; }
+    h3 { margin: 0 0 7px; font-size: 13.5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
+    @media (min-width: 760px) { .cards { grid-template-columns: repeat(4, 1fr); } }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 10px; border-radius: 8px; }
+    .card small { color: #475569; font-size: 11px; display: block; }
+    .card strong { font-size: 15px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .grid5 { display: grid; grid-template-columns: 1.25fr 0.65fr 0.75fr 0.85fr 1.45fr; gap: 5px; }
+    @media (max-width: 820px) { .grid2, .grid3, .grid4, .grid5 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 10.5px; font-weight: bold; margin-top: 3px; color: #334155; }
+    input, select, button { width: 100%; padding: 5px 7px; margin-top: 2px; border-radius: 5px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 12px; }
+    button { background: #15803d; color: #fff; border: none; font-weight: bold; cursor: pointer; margin-top: 6px; }
+    button.blue { background: #1d4ed8; }
+    button.gray { background: #475569; }
+    button.warn { background: #b45309; }
+    button.del { background: #b91c1c; }
+    button.mini { width: auto; padding: 3px 7px; margin: 0 2px; font-size: 10.5px; }
+    button.plus-btn { width: auto; padding: 1px 6px; margin: 0 0 0 5px; font-size: 10px; background: #0284c7; border-radius: 4px; display: inline-block; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-top: 0; flex-wrap: wrap; gap: 4px; }
+    .label-row label { margin-top: 0; }
+    .hidden { display: none; }
+    .col-dr { color: #dc2626; font-weight: bold; }
+    .col-cr { color: #15803d; font-weight: bold; }
+    .bal-recv { color: #15803d; font-weight: bold; }
+    .bal-pay { color: #dc2626; font-weight: bold; }
+
+    .cur-bal-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: bold; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; white-space: nowrap; }
+    .cur-bal-badge.dr { background: #dcfce7; border-color: #86efac; color: #15803d; }
+    .cur-bal-badge.cr { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+
+    .voucher-box { border-top: 5px solid #15803d; transition: border-color 0.2s, background 0.2s; }
+    .voucher-box.vtheme-green { border-top-color: #15803d; background: #f6fdf8; }
+    .voucher-box.vtheme-red { border-top-color: #dc2626; background: #fff7f7; }
+    .voucher-box.vtheme-blue { border-top-color: #1d4ed8; background: #f4f8ff; }
+
+    /* Highlighted center-party voucher banner */
+    .v-banner { display: grid; grid-template-columns: auto minmax(210px, 1.4fr) auto; align-items: center; gap: 10px; padding: 7px 11px; border-radius: 7px; margin-bottom: 7px; color: #fff; font-weight: bold; font-size: 12.5px; }
+    .v-banner.vtheme-green { background: linear-gradient(90deg, #15803d, #16a34a); }
+    .v-banner.vtheme-red { background: linear-gradient(90deg, #b91c1c, #dc2626); }
+    .v-banner.vtheme-blue { background: linear-gradient(90deg, #1e40af, #2563eb); }
+    .v-banner-center { display: flex; align-items: center; justify-content: center; gap: 6px; position: relative; }
+    .v-party-hero { width: 100%; max-width: 380px; margin: 0; padding: 5px 10px; border-radius: 6px; border: 2px solid #fde047; background: #ffffff; color: #0f172a; font-size: 14px; font-weight: bold; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+    .v-party-hero:focus { outline: none; border-color: #fef08a; box-shadow: 0 0 0 3px rgba(254, 240, 138, 0.55); }
+    .v-banner-right { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+    @media (max-width: 900px) { .v-banner { grid-template-columns: 1fr; text-align: center; } .v-banner-right { justify-content: center; } }
+
+    .v-meta-strip { display: grid; grid-template-columns: 1fr 1fr 1fr 0.8fr auto; gap: 7px; background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 8px; align-items: end; }
+    @media (max-width: 820px) { .v-meta-strip { grid-template-columns: 1fr; } }
+
+    .v-sec-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px 9px; margin-top: 6px; }
+    .voucher-box.vtheme-green .v-sec-card { border-left: 4px solid #15803d; }
+    .voucher-box.vtheme-red .v-sec-card { border-left: 4px solid #dc2626; }
+    .voucher-box.vtheme-blue .v-sec-card { border-left: 4px solid #1d4ed8; }
+    .voucher-box.vtheme-green .btn-save-voucher { background: #15803d; }
+    .voucher-box.vtheme-red .btn-save-voucher { background: #dc2626; }
+    .voucher-box.vtheme-blue .btn-save-voucher { background: #1d4ed8; }
+
+    /* Side-by-side Items + Exchange on PC, stacked cleanly on mobile */
+    .trade-split-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; align-items: start; }
+    .trade-split-grid.single-col { grid-template-columns: 1fr; }
+    @media (max-width: 980px) { .trade-split-grid { grid-template-columns: 1fr; } }
+
+    .vbadge { display: inline-block; padding: 2px 6px; border-radius: 999px; font-size: 10.5px; font-weight: bold; }
+    .vbadge-green { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .vbadge-red { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .vbadge-blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    tr.row-green { background: #f4fdf7; }
+    tr.row-red { background: #fff6f6; }
+    tr.row-blue { background: #f3f7ff; }
+    tr.bf-row { background: #eef2ff; font-weight: bold; }
+
+    .table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11.5px; }
+    th, td { border: 1px solid #94a3b8; padding: 5px 6px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; white-space: nowrap; }
+    th .th-sub { display: block; font-size: 10.5px; margin-bottom: 2px; }
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover { filter: brightness(0.97); outline: 1px solid #60a5fa; }
+    tr.selected-row { background: #fde68a !important; outline: 2px solid #0f172a; }
+    .link-txt { color: #1d4ed8; text-decoration: underline; cursor: pointer; font-weight: bold; }
+    .narration-sub { display: block; color: #475569; font-size: 10.5px; margin-top: 1px; font-style: italic; }
+    .ledger-banner { border-left: 4px solid #15803d; padding-left: 10px; margin-bottom: 8px; }
+    .ledger-banner h2 { margin: 0; font-size: 18px; }
+    .ledger-meta { font-size: 11.5px; color: #475569; margin-top: 2px; }
+    .ledger-date-bar { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px 9px; margin-bottom: 8px; }
+    .item-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 10px; }
+    .item-badge { border: 1px solid #86efac; background: #f0fdf4; color: #14532d; padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: bold; }
+    .item-badge.purch { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
+    .multi-item-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px 8px; }
+    .multi-item-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; font-size: 11.5px; }
+    .item-line-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 7px; margin-bottom: 5px; }
+    .item-line-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; font-size: 11px; font-weight: bold; color: #1e293b; }
+    .exch-toggle-row { display: inline-flex; align-items: center; gap: 6px; background: #fef9c3; border: 1px solid #eab308; border-radius: 5px; padding: 4px 8px; margin: 0; font-size: 11px; font-weight: bold; cursor: pointer; color: #0f172a; }
+    .exch-toggle-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
+    .exchange-box { background: #fefce8; border: 1px solid #facc15; border-radius: 7px; padding: 7px 8px; }
+    .exch-line-box { background: #ffffff; border: 1px solid #eab308; border-radius: 6px; padding: 5px 7px; margin-bottom: 5px; }
+    .settle-summary-bar { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; margin-top: 6px; font-size: 11.5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+    .settle-cash-box { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px; padding: 6px 9px; margin-top: 5px; font-size: 11.5px; }
+    .search-box { position: relative; }
+    .dropdown-list { position: absolute; left: 0; right: 0; top: 100%; background: #fff; border: 1px solid #94a3b8; border-radius: 6px; max-height: 190px; overflow-y: auto; z-index: 95; box-shadow: 0 4px 12px rgba(0,0,0,0.22); display: none; color: #0f172a; text-align: left; }
+    .dropdown-item { padding: 6px 9px; cursor: pointer; font-size: 12.5px; border-bottom: 1px solid #f1f5f9; }
+    .dropdown-item:hover { background: #e0f2fe; }
+    .quick-panel { background: #f0f9ff; border: 1px solid #7dd3fc; border-radius: 7px; padding: 8px 10px; margin-top: 6px; }
+    label.btn-file { background: #6d28d9; color: #fff; padding: 7px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 8px; text-align: center; display: block; font-size: 12.5px; }
+    input[type="file"] { display: none; }
+    .row-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 6px; }
+    .row-actions > * { flex: 1; min-width: 110px; margin-top: 0; }
+    .sync-status-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 7px; padding: 9px 11px; margin-top: 8px; font-size: 12px; }
+    .ledger-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+    .db-filter-bar { display: grid; grid-template-columns: 1fr 1fr 1.6fr auto auto; gap: 7px; align-items: end; margin-bottom: 8px; }
+    @media (max-width: 820px) { .db-filter-bar { grid-template-columns: 1fr; } }
+
+    .tally-bs-wrap { border: 2px solid #334155; background: #e6f4ea; }
+    .tally-bs-top { background: #0f172a; color: #fff; padding: 7px 12px; display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; }
+    .tally-bs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; }
+    @media (max-width: 820px) { .tally-bs-grid { grid-template-columns: 1fr; } }
+    .tally-bs-col { background: #e6f4ea; }
+    .tally-bs-col:first-child { border-right: 2px solid #334155; }
+    .tally-bs-hdr { background: #1e293b; color: #fff; padding: 7px 12px; font-weight: bold; display: flex; justify-content: space-between; font-size: 13px; }
+    .tally-bs-row { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #cbd5e1; cursor: pointer; font-size: 13px; outline: none; }
+    .tally-bs-row:hover, .tally-bs-row:focus { background: #fde68a; }
+    .tally-bs-foot { background: #cbd5e1; color: #0f172a; padding: 9px 12px; font-weight: bold; display: flex; justify-content: space-between; border-top: 2px solid #334155; }
+    .drill-box { background: #fff; border: 2px solid #0f172a; border-radius: 8px; padding: 12px; margin-top: 12px; }
+    .crumb-bar { font-size: 12px; color: #334155; background: #f1f5f9; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-weight: bold; }
+    .pnl-qty-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pnl-qty-chip { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: bold; }
+
+    @media print {
+      .topbar, .nav, .no-print, #ledgerMasterArea { display: none !important; }
+      body { background: #fff; }
+      .container { padding: 0; max-width: 100%; }
+      .box { box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2 data-i18n="appTitle">Tally व्यापार खाता</h2>
+      <span class="co-badge" id="activeCoBadge">कंपनी: Main Business</span>
+      <span class="sync-pill" id="topSyncStatus">Sync: Ready</span>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button class="mini blue" onclick="manualSyncNow()" data-i18n="syncNow">🔄 अभी सिंक करें</button>
+      <button class="lang-btn" id="btnLangToggle" onclick="toggleAppLang()">English</button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button type="button" class="back-nav" onclick="goBackGlobal()" data-i18n="back">← Back</button>
+    <button data-tab="company" data-i18n="navCompany" onclick="navigateTab('company')">कंपनी</button>
+    <button class="active" data-tab="dashboard" data-i18n="navDashboard" onclick="navigateTab('dashboard')">डैशबोर्ड</button>
+    <button data-tab="entry" data-i18n="navEntry" onclick="openNewEntryTab()">एंट्री</button>
+    <button data-tab="daybook" data-i18n="navDaybook" onclick="navigateTab('daybook')">डे बुक</button>
+    <button data-tab="party" data-i18n="navParty" onclick="navigateTab('party')">लेज़र (कैश व पार्टी)</button>
+    <button data-tab="pnl" data-i18n="navPNL" onclick="navigateTab('pnl')">P&amp;L (Tally 9)</button>
+    <button data-tab="balancesheet" data-i18n="navBS" onclick="navigateTab('balancesheet')">बैलेंस शीट</button>
+    <button data-tab="stock" data-i18n="navStock" onclick="navigateTab('stock')">आइटम स्टॉक</button>
+    <button data-tab="backup" data-i18n="navBackup" onclick="navigateTab('backup')">सिंक व बैकअप</button>
+  </div>
+
+  <div class="container">
+    <div id="tab-company" class="view">
+      <div class="box">
+        <div class="ledger-hdr"><h3 style="margin:0;border:none;padding:0;" data-i18n="createCo">नई कंपनी बनाएं</h3><button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button></div>
+        <div class="grid3">
+          <div><label data-i18n="coName">कंपनी का नाम</label><input type="text" id="cName" lang="hi" /></div>
+          <div><label data-i18n="mobile">मोबाइल नंबर</label><input type="text" id="cMobile" /></div>
+          <div><label data-i18n="address">पता</label><input type="text" id="cAddress" lang="hi" /></div>
+        </div>
+        <button onclick="createCompany()" data-i18n="createOpenCo">कंपनी बनाएं और खोलें</button>
+      </div>
+      <div class="box">
+        <h3 data-i18n="selectCo">कंपनी चुनें</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-i18n="coName">कंपनी</th><th data-i18n="mobile">मोबाइल</th><th data-i18n="address">पता</th><th data-i18n="status">स्थिति</th><th data-i18n="open">खोलें</th></tr></thead>
+            <tbody id="companyListBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-dashboard" class="view active">
+      <div class="box">
+        <h3 data-i18n="dashSummary">डैशबोर्ड सारांश</h3>
+        <div class="cards">
+          <div class="card"><small data-i18n="cashBal">Cash in Hand (कैश इन हैंड)</small><strong id="dCash">₹0</strong></div>
+          <div class="card"><small data-i18n="recvDr">लेना / देनदार (Dr)</small><strong id="dRecv" class="bal-recv">₹0</strong></div>
+          <div class="card"><small data-i18n="payCr">देना / लेनदार (Cr)</small><strong id="dPay" class="bal-pay">₹0</strong></div>
+          <div class="card"><small data-i18n="totalSale">कुल बिक्री (Sale)</small><strong id="dSale" class="col-cr">₹0</strong></div>
+        </div>
+      </div>
+      <div class="box">
+        <h3 data-i18n="recentEntries">हाल की एंट्रीज़ (1 क्लिक = सेलेक्ट, 2 क्लिक = खोलें/एडिट)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-i18n="voucherShort">वाउचर</th><th data-i18n="date">तारीख</th><th data-i18n="type">प्रकार</th><th data-i18n="party">पार्टी</th><th data-i18n="details">विवरण</th><th data-i18n="amount">रकम</th></tr></thead>
+            <tbody id="dashEntriesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-entry" class="view">
+      <div class="box voucher-box vtheme-green" id="voucherFormBox">
+        <!-- Banner with highlighted Party Name right in the middle -->
+        <div class="v-banner vtheme-green" id="voucherBanner">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="entryFormTitle" data-i18n="newEntry">नई एंट्री</span>
+            <span id="voucherTypeTag" style="background:rgba(0,0,0,0.22);padding:2px 7px;border-radius:999px;font-size:11px;">SALE</span>
+          </div>
+          <div class="v-banner-center search-box" id="bannerPartyWrap">
+            <input type="text" id="eParty" class="v-party-hero" lang="hi" autocomplete="off" placeholder="पार्टी का नाम / Party Name..." oninput="showSearchList('party','eParty','ddEParty'); updatePartyBalBadge('eParty','balEParty');" onclick="showSearchList('party','eParty','ddEParty'); updatePartyBalBadge('eParty','balEParty');" />
+            <button type="button" class="plus-btn" onclick="openQuickPanel('ledger','eParty')" title="नया खाता">+</button>
+            <div id="ddEParty" class="dropdown-list"></div>
+          </div>
+          <div class="v-banner-right">
+            <div id="balEParty" class="cur-bal-badge hidden"></div>
+            <button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button>
+          </div>
+        </div>
+
+        <input type="hidden" id="editEntryId" value="" />
+
+        <!-- Compact single-row Date / Type / Mode / Voucher / Exchange toggle -->
+        <div class="v-meta-strip">
+          <div><label data-i18n="date">तारीख</label><input type="date" id="eDate" onchange="syncAutoVoucherPreview()" /></div>
+          <div>
+            <label data-i18n="type">प्रकार</label>
+            <select id="eType" onchange="onEntryTypeChange()">
+              <option value="SALE" data-i18n="optSale">बिक्री (Sale)</option>
+              <option value="PURCHASE" data-i18n="optPurchase">खरीद (Purchase)</option>
+              <option value="RECEIPT" data-i18n="optReceipt">प्राप्ति (Receipt)</option>
+              <option value="PAYMENT" data-i18n="optPayment">भुगतान (Payment)</option>
+              <option value="EXPENSE" data-i18n="optExpense">खर्च (Expense)</option>
+              <option value="TRANSFER" data-i18n="optTransfer">पार्टी ट्रांसफर</option>
+            </select>
+          </div>
+          <div id="eModeRow">
+            <label data-i18n="mode">मोड</label>
+            <select id="eMode" onchange="recalcSettleSummary()">
+              <option value="UDHAAR">Udhaar (उधार)</option>
+              <option value="EXCHANGE">Exchange / Barter (बदला)</option>
+              <option value="CASH">Cash (नकद)</option>
+              <option value="ONLINE">Online / UPI</option>
+              <option value="BANK">Bank</option>
+            </select>
+          </div>
+          <div><label data-i18n="voucherShort">Vch No</label><input type="text" id="eVoucherNo" placeholder="VCH-1" /></div>
+          <div id="exchToggleCell" style="padding-bottom:2px;">
+            <label class="exch-toggle-row"><input type="checkbox" id="chkHasExchange" onchange="toggleExchangeBox()" /><span data-i18n="exchShort">बदला / Exch</span></label>
+          </div>
+        </div>
+
+        <!-- Trade section: Items + Exchange side-by-side on PC -->
+        <div id="eTradeSec" class="v-sec-card">
+          <div id="tradeSplitGrid" class="trade-split-grid single-col">
+            <div class="multi-item-card">
+              <div class="multi-item-hdr"><strong data-i18n="itemDetails">आइटम विवरण (बैग, वज़न, रेट, रकम)</strong><button type="button" class="blue mini" onclick="addTradeItemRow()" data-i18n="addItem">+ आइटम</button></div>
+              <div id="tradeItemRowsContainer"></div>
+              <div style="text-align:right;font-weight:bold;font-size:11.5px;"><span data-i18n="totalItemsAmt">कुल आइटम रकम</span>: ₹<span id="multiItemsTotalDisp">0.00</span></div>
+            </div>
+            <div id="exchangeItemBox" class="exchange-box hidden">
+              <div class="multi-item-hdr"><strong data-i18n="exchMultiTitle">बदले / रिटर्न आइटम</strong><button type="button" class="warn mini" onclick="addExchangeItemRow()" data-i18n="addExchItem">+ बदला</button></div>
+              <div id="exchangeRowsContainer"></div>
+              <div style="text-align:right;font-weight:bold;font-size:11.5px;"><span data-i18n="totalExchAmt">कुल बदले की रकम</span>: ₹<span id="multiExchTotalDisp">0.00</span></div>
+            </div>
+          </div>
+
+          <div class="settle-summary-bar">
+            <span><strong data-i18n="itemsShort">आइटम</strong>: ₹<span id="sumMainAmt">0.00</span></span>
+            <span><strong data-i18n="exchShort">बदला</strong>: ₹<span id="sumExchAmt">0.00</span></span>
+            <span><strong id="sumNetLabel">बचा हुआ (Net)</strong>: ₹<span id="sumBalAmt">0.00</span></span>
+          </div>
+          <div id="settleCashBox" class="settle-cash-box hidden">
+            <div class="grid3">
+              <div><label style="margin-top:0;">बचे हुए का निपटारा</label><select id="eSettleMode" onchange="recalcSettleSummary()"><option value="UDHAAR">उधार में रखें (Party Balance)</option><option value="CASH">Cash (नकद लें/दें)</option><option value="ONLINE">Online / UPI</option><option value="BANK">Bank</option></select></div>
+              <div><label style="margin-top:0;">नकद / बैंक सेटल रकम ₹</label><input type="number" id="eSettleAmt" step="any" oninput="recalcSettleSummary()" /></div>
+              <div><label style="margin-top:0;">अंतिम पार्टी उधार (Final Udhaar)</label><input type="text" id="eFinalUdhaarDisp" readonly value="₹0.00" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="eReceiptSec" class="v-sec-card hidden"><div class="grid2"><div class="search-box"><div class="label-row"><label data-i18n="partyName">पार्टी</label><button type="button" class="plus-btn" onclick="openQuickPanel('ledger','rcParty')" data-i18n="plusLedger">+ नया खाता</button></div><input type="text" id="rcParty" lang="hi" autocomplete="off" oninput="showSearchList('party','rcParty','ddRcParty'); updatePartyBalBadge('rcParty','balRcParty');" onclick="showSearchList('party','rcParty','ddRcParty'); updatePartyBalBadge('rcParty','balRcParty');" /><div id="ddRcParty" class="dropdown-list"></div><div id="balRcParty" class="cur-bal-badge hidden"></div></div><div><label data-i18n="amount">रकम ₹</label><input type="number" id="rcAmt" step="any" /></div></div></div>
+        <div id="ePaymentSec" class="v-sec-card hidden"><div class="grid2"><div class="search-box"><div class="label-row"><label data-i18n="partyName">पार्टी</label><button type="button" class="plus-btn" onclick="openQuickPanel('ledger','pmParty')" data-i18n="plusLedger">+ नया खाता</button></div><input type="text" id="pmParty" lang="hi" autocomplete="off" oninput="showSearchList('party','pmParty','ddPmParty'); updatePartyBalBadge('pmParty','balPmParty');" onclick="showSearchList('party','pmParty','ddPmParty'); updatePartyBalBadge('pmParty','balPmParty');" /><div id="ddPmParty" class="dropdown-list"></div><div id="balPmParty" class="cur-bal-badge hidden"></div></div><div><label data-i18n="amount">रकम ₹</label><input type="number" id="pmAmt" step="any" /></div></div></div>
+        <div id="eExpSec" class="v-sec-card hidden"><div class="grid2"><div class="search-box"><div class="label-row"><label data-i18n="expLedger">खर्च खाता</label><button type="button" class="plus-btn" onclick="openQuickPanel('expense','exParty')" data-i18n="plusLedger">+ नया खाता</button></div><input type="text" id="exParty" lang="hi" autocomplete="off" oninput="showSearchList('all','exParty','ddExParty')" onclick="showSearchList('all','exParty','ddExParty')" /><div id="ddExParty" class="dropdown-list"></div></div><div><label data-i18n="amount">रकम ₹</label><input type="number" id="exAmt" step="any" /></div></div></div>
+        <div id="eTransSec" class="v-sec-card hidden"><div class="grid2"><div class="search-box"><label data-i18n="fromParty">किस खाते से</label><input type="text" id="trFrom" lang="hi" autocomplete="off" oninput="showSearchList('party','trFrom','ddTrFrom'); updatePartyBalBadge('trFrom','balTrFrom');" onclick="showSearchList('party','trFrom','ddTrFrom'); updatePartyBalBadge('trFrom','balTrFrom');" /><div id="ddTrFrom" class="dropdown-list"></div><div id="balTrFrom" class="cur-bal-badge hidden"></div></div><div class="search-box"><label data-i18n="toParty">किस खाते में</label><input type="text" id="trTo" lang="hi" autocomplete="off" oninput="showSearchList('party','trTo','ddTrTo'); updatePartyBalBadge('trTo','balTrTo');" onclick="showSearchList('party','trTo','ddTrTo'); updatePartyBalBadge('trTo','balTrTo');" /><div id="ddTrTo" class="dropdown-list"></div><div id="balTrTo" class="cur-bal-badge hidden"></div></div></div><label data-i18n="amount">रकम ₹</label><input type="number" id="trAmt" step="any" /></div>
+
+        <div id="quickLedgerPanel" class="quick-panel hidden"><h3 style="margin-top:0;" data-i18n="quickLedger">त्वरित नया खाता</h3><input type="hidden" id="qLedgerTargetInput" value="" /><div class="grid3"><div><label data-i18n="name">नाम</label><input type="text" id="qLName" lang="hi" /></div><div><label data-i18n="group">ग्रुप</label><select id="qLGroup"><option value="SUNDRY_DEBTORS">Sundry Debtors</option><option value="SUNDRY_CREDITORS">Sundry Creditors</option><option value="EXPENSES">Expenses</option></select></div><div><label data-i18n="mobile">मोबाइल</label><input type="text" id="qLMobile" /></div></div><div class="row-actions"><button type="button" onclick="saveQuickLedger()" data-i18n="saveSelect">सेव और चुनें</button><button type="button" class="gray" onclick="closeQuickPanels()" data-i18n="close">बंद करें</button></div></div>
+
+        <!-- Note + Save/Delete/Back in one compact row on PC -->
+        <div class="v-sec-card" style="display:grid;grid-template-columns:1.3fr auto;gap:8px;align-items:end;">
+          <div><label style="margin-top:0;" data-i18n="note">नोट / विवरण</label><input type="text" id="eNote" lang="hi" /></div>
+          <div class="row-actions" style="margin-top:0;">
+            <button class="btn-save-voucher" onclick="saveEntry()" data-i18n="saveEntry">एंट्री सेव करें</button>
+            <button class="del hidden" onclick="deleteCurrentEditingEntry()" id="btnDeleteEntry" data-i18n="deleteEntry">डिलीट</button>
+            <button class="gray" onclick="goBackGlobal()" data-i18n="back">← Back</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-daybook" class="view">
+      <div class="box">
+        <div class="ledger-hdr">
+          <h3 style="margin:0;border:none;padding:0;" data-i18n="daybookTitle">डे बुक (1 क्लिक = सेलेक्ट, 2 क्लिक = खोलें)</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="mini" onclick="openNewEntryTab()" data-i18n="newEntryBtn">+ नई एंट्री</button>
+            <button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button>
+          </div>
+        </div>
+        <div class="db-filter-bar">
+          <div><label style="margin-top:0;" data-i18n="startDate">शुरुआत तारीख</label><input type="date" id="dbStartDate" onchange="renderAll()" /></div>
+          <div><label style="margin-top:0;" data-i18n="endDate">आखिरी तारीख</label><input type="date" id="dbEndDate" onchange="renderAll()" /></div>
+          <div><label style="margin-top:0;" data-i18n="searchPlaceholderLbl">सर्च (नाम / वाउचर / आइटम)</label><input type="text" id="dbSearchInput" lang="hi" placeholder="नाम या VCH-8 लिखें..." oninput="renderAll()" /></div>
+          <div><button type="button" class="blue" style="margin-top:0;" onclick="setTodayRange()" data-i18n="today">आज</button></div>
+          <div><button type="button" class="gray" style="margin-top:0;" onclick="clearDateRange()" data-i18n="allDates">सभी तारीखें</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th data-i18n="voucherShort">वाउचर</th><th data-i18n="date">तारीख</th><th data-i18n="type">प्रकार</th><th data-i18n="party">पार्टी</th><th data-i18n="details">विवरण</th><th data-i18n="debitDr">डेबिट (Dr)</th><th data-i18n="creditCr">क्रेडिट (Cr)</th><th data-i18n="actionCol">कार्रवाई</th></tr></thead><tbody id="dayBookBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="tab-party" class="view">
+      <div id="ledgerStatementBox" class="box hidden">
+        <div class="ledger-hdr no-print"><button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="mini" id="btnLedgerNewEntry" data-i18n="newEntryBtn">+ नई एंट्री</button><button type="button" class="mini warn" id="btnLedgerEditMaster" data-i18n="editMasterBtn">खाता एडिट</button><button type="button" class="mini blue" onclick="window.print()" data-i18n="pdfPrint">PDF / प्रिंट</button></div></div>
+        <div class="ledger-banner"><h2 id="ledgerStmtTitle">Main Business — Ledger</h2><div class="ledger-meta" id="ledgerStmtMeta"></div></div>
+        <div class="ledger-date-bar no-print">
+          <div class="grid4" style="max-width:860px;">
+            <div><label style="margin-top:0;" data-i18n="startDate">शुरुआत तारीख</label><input type="date" id="lgStartDate" onchange="renderLedgerStatementContent(currentOpenedLedger)" /></div>
+            <div><label style="margin-top:0;" data-i18n="endDate">आखिरी तारीख</label><input type="date" id="lgEndDate" onchange="renderLedgerStatementContent(currentOpenedLedger)" /></div>
+            <div style="display:flex;align-items:flex-end;"><button type="button" class="blue" style="margin-top:0;" onclick="setLedgerTodayRange()" data-i18n="today">आज</button></div>
+            <div style="display:flex;align-items:flex-end;"><button type="button" class="gray" style="margin-top:0;" onclick="clearLedgerDateRange()" data-i18n="allDates">सभी तारीखें</button></div>
+          </div>
+        </div>
+        <div id="ledgerItemBadges" class="item-badges"></div>
+        <div class="table-wrap"><table><thead><tr><th data-i18n="voucherShort">वाउचर</th><th data-i18n="date">तारीख</th><th data-i18n="particulars">विवरण व नोट</th><th data-i18n="bags">बैग</th><th data-i18n="weight">वज़न</th><th data-i18n="rate">रेट</th><th data-i18n="itemAmtCol">आइटम रकम ₹</th><th><span class="th-sub col-dr" id="thTotalDr">₹0</span><span data-i18n="debitDr">डेबिट (Dr)</span></th><th><span class="th-sub col-cr" id="thTotalCr">₹0</span><span data-i18n="creditCr">क्रेडिट (Cr)</span></th><th><span class="th-sub" id="thClosingBal">₹0</span><span data-i18n="balance">बैलेंस</span></th></tr></thead><tbody id="ledgerStmtBody"></tbody></table></div>
+      </div>
+      <div id="ledgerMasterArea">
+        <div class="box">
+          <div class="ledger-hdr"><h3 style="margin:0;border:none;padding:0;" data-i18n="createEditLedger">नया खाता बनाएं / एडिट करें</h3><button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button></div>
+          <input type="hidden" id="editPartyOrig" value="" />
+          <div class="grid4"><div><label data-i18n="name">नाम</label><input type="text" id="pName" lang="hi" /></div><div><label data-i18n="group">ग्रुप</label><select id="pGroup"><option value="SUNDRY_DEBTORS">Sundry Debtors</option><option value="SUNDRY_CREDITORS">Sundry Creditors</option><option value="CAPITAL">Capital Account</option><option value="LOANS">Loans (Liability)</option><option value="CASH_BANK">Cash / Bank</option><option value="EXPENSES">Expenses</option></select></div><div><label data-i18n="mobile">मोबाइल</label><input type="text" id="pMobile" /></div><div><label data-i18n="address">पता</label><input type="text" id="pAddress" lang="hi" /></div></div>
+          <div class="grid2"><div><label data-i18n="openBal">ओपनिंग बैलेंस ₹</label><input type="number" id="pOpenBal" step="any" /></div><div><label data-i18n="openType">प्रकार</label><select id="pOpenType"><option value="DR">Dr</option><option value="CR">Cr</option></select></div></div>
+          <div class="row-actions"><button onclick="savePartyMaster()" data-i18n="saveLedger">खाता सेव करें</button><button class="gray hidden" onclick="cancelPartyEdit()" id="btnCancelParty" data-i18n="cancel">रद्द करें</button></div>
+        </div>
+        <div class="box"><h3 data-i18n="ledgerListTitle">खाता सूची (क्लिक करके लेज़र खोलें)</h3><input type="text" id="partySearchInput" lang="hi" oninput="renderAll()" /><div class="table-wrap"><table><thead><tr><th data-i18n="name">नाम</th><th data-i18n="mobile">मोबाइल</th><th data-i18n="address">पता</th><th data-i18n="opening">ओपनिंग</th><th data-i18n="balance">बैलेंस</th></tr></thead><tbody id="partyListBody"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <div id="tab-pnl" class="view">
+      <div class="box">
+        <div class="ledger-hdr"><h3 style="margin:0;border:none;padding:0;">Profit &amp; Loss A/c (Tally 9 Style)</h3><button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button></div>
+        <div class="tally-bs-wrap">
+          <div class="tally-bs-top"><span id="pnlCoTitle">Company</span><span id="pnlPeriod">FY 2025-26 / All</span></div>
+          <div class="tally-bs-grid">
+            <div class="tally-bs-col"><div class="tally-bs-hdr"><span>Particulars (Dr)</span><span>Amount</span></div><div id="pnlDrRows"></div><div class="tally-bs-foot"><span>Total</span><span id="pnlDrTotal">₹0</span></div></div>
+            <div class="tally-bs-col"><div class="tally-bs-hdr"><span>Particulars (Cr)</span><span>Amount</span></div><div id="pnlCrRows"></div><div class="tally-bs-foot"><span>Total</span><span id="pnlCrTotal">₹0</span></div></div>
+          </div>
+        </div>
+        <div id="pnlQtySummary" class="pnl-qty-strip"></div>
+        <div id="pnlDrillPanel" class="drill-box hidden">
+          <div class="crumb-bar" id="pnlCrumb">Profit &amp; Loss A/c</div>
+          <div class="ledger-hdr"><h3 id="pnlDrillTitle" style="margin:0;border:none;padding:0;">Drill-Down</h3><button type="button" class="mini gray" onclick="stepBackPNLDrill()">← Back</button></div>
+          <div class="table-wrap"><table><thead><tr id="pnlDrillHead"></tr></thead><tbody id="pnlDrillBody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-balancesheet" class="view">
+      <div class="box">
+        <div class="ledger-hdr"><h3 style="margin:0;border:none;padding:0;" data-i18n="bsTitle">Balance Sheet (Tally ERP Style)</h3><div style="display:flex;gap:6px;"><button type="button" class="mini blue" onclick="openBSDrill('STOCK')">S: Stock (+/-)</button><button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button></div></div>
+        <div class="tally-bs-wrap">
+          <div class="tally-bs-top"><span id="bsCoTitle">Company</span><span id="bsAsAt">As at</span></div>
+          <div class="tally-bs-grid">
+            <div class="tally-bs-col"><div class="tally-bs-hdr"><span>Liabilities</span><span>Amount</span></div><div id="bsLiabRows"></div><div class="tally-bs-foot"><span>Total</span><span id="bsLiabTotal">₹0</span></div></div>
+            <div class="tally-bs-col"><div class="tally-bs-hdr"><span>Assets</span><span>Amount</span></div><div id="bsAssetRows"></div><div class="tally-bs-foot"><span>Total</span><span id="bsAssetTotal">₹0</span></div></div>
+          </div>
+        </div>
+        <div id="bsDrillPanel" class="drill-box hidden">
+          <div class="ledger-hdr"><h3 id="bsDrillTitle" style="margin:0;border:none;padding:0;">Drill-Down</h3><button type="button" class="mini gray" onclick="closeBSDrill()">← Back to Balance Sheet</button></div>
+          <div class="table-wrap"><table><thead><tr id="bsDrillHead"></tr></thead><tbody id="bsDrillBody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-stock" class="view">
+      <div class="box">
+        <div class="ledger-hdr"><h3 style="margin:0;border:none;padding:0;" data-i18n="addEditItem">आइटम जोड़ें / एडिट करें</h3><button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button></div>
+        <div class="grid4"><div><label data-i18n="item">आइटम नाम</label><input type="text" id="iName" lang="hi" /></div><div><label data-i18n="bagWt">प्रति बैग वज़न</label><input type="number" id="iWtBag" step="any" /></div><div><label data-i18n="rate">रेट ₹</label><input type="number" id="iRate" step="any" /></div><div><label data-i18n="openWt">ओपनिंग वज़न</label><input type="number" id="iOpenWt" step="any" /></div></div>
+        <button onclick="saveItemMaster()" data-i18n="saveItem">आइटम सेव करें</button>
+      </div>
+      <div class="box">
+        <h3 data-i18n="stockList">स्टॉक सूची</h3>
+        <div class="table-wrap"><table><thead><tr><th data-i18n="item">आइटम</th><th data-i18n="bagWt">बैग वज़न</th><th data-i18n="rate">रेट ₹</th><th data-i18n="inWt">आवक</th><th data-i18n="outWt">जावक</th><th data-i18n="closeWt">बचा वज़न</th><th>Value ₹</th></tr></thead><tbody id="stockTableBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="tab-backup" class="view">
+      <div class="box">
+        <div class="ledger-hdr"><h3 style="margin:0;border:none;padding:0;" data-i18n="sheetSync">Google Sheet सिंक</h3><button type="button" class="mini gray" onclick="goBackGlobal()" data-i18n="back">← Back</button></div>
+        <div class="grid2"><div><label>Web App URL</label><input type="text" id="syncUrlInput" oninput="saveSyncConfigFromUI()" /></div><div><label>Sync Key</label><input type="text" id="syncKeyInput" oninput="saveSyncConfigFromUI()" /></div></div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;max-width:320px;"><input type="checkbox" id="chkAutoSync" onchange="saveSyncConfigFromUI()" style="width:auto;margin:0;" /><span data-i18n="autoSync">ऑटो-सिंक चालू रखें</span></label>
+        <div class="row-actions" style="max-width:540px;"><button type="button" class="blue" onclick="manualSyncNow()" data-i18n="syncNow">🔄 अभी सिंक करें</button><button type="button" class="warn" onclick="pullFromCloud(true)" data-i18n="pullSheet">⬇️ शीट से डेटा लाएं</button><button type="button" class="push" onclick="pushToCloud(true)" data-i18n="pushSheet">⬆️ शीट पर डेटा भेजें</button></div>
+        <div id="syncDetailStatus" class="sync-status-box">Sync: Ready</div>
+      </div>
+      <div class="box"><h3 data-i18n="offlineBackup">ऑफ़लाइन बैकअप (.json)</h3><div class="row-actions"><button class="blue" onclick="downloadBackup()" data-i18n="dlBackup">⬇️ बैकअप डाउनलोड करें</button><label class="btn-file"><span data-i18n="restoreBackup">⬆️ बैकअप रिस्टोर करें</span><input type="file" accept=".json" onchange="restoreBackup(event)" /></label></div></div>
+    </div>
+  </div>
+
+  <script>
+    const K_COMPANIES = "tally_erp_companies_v1", K_ACTIVE_CO = "tally_erp_active_co_v1", K_SYNC_CFG = "tally_erp_gsheet_sync_cfg_v1", K_LANG = "tally_erp_lang_v1";
+    const I18N = {
+      hi: { appTitle: "Tally व्यापार खाता", coPrefix: "कंपनी: ", syncNow: "🔄 अभी सिंक करें", back: "← Back", navCompany: "कंपनी", navDashboard: "डैशबोर्ड", navEntry: "एंट्री", navDaybook: "डे बुक", navParty: "लेज़र (कैश व पार्टी)", navPNL: "P&L (Tally 9)", navBS: "बैलेंस शीट", navStock: "आइटम स्टॉक", navBackup: "सिंक व बैकअप", createCo: "नई कंपनी बनाएं", coName: "कंपनी का नाम", mobile: "मोबाइल नंबर", address: "पता", createOpenCo: "कंपनी बनाएं और खोलें", selectCo: "कंपनी चुनें", status: "स्थिति", open: "खोलें", active: "सक्रिय", openBtn: "खोलें", dashSummary: "डैशबोर्ड सारांश", cashBal: "Cash in Hand (कैश इन हैंड)", recvDr: "लेना / देनदार (Dr)", payCr: "देना / लेनदार (Cr)", totalSale: "कुल बिक्री (Sale)", recentEntries: "हाल की एंट्रीज़ (1 क्लिक = सेलेक्ट, 2 क्लिक = खोलें/एडिट)", voucherShort: "वाउचर", date: "तारीख", type: "प्रकार", party: "पार्टी", details: "विवरण", amount: "रकम", newEntry: "नई एंट्री", mode: "मोड", partyName: "पार्टी का नाम", plusLedger: "+ नया खाता", itemDetails: "आइटम विवरण (बैग, वज़न, रेट, रकम)", addItem: "+ आइटम", totalItemsAmt: "कुल आइटम रकम", exchMultiTitle: "बदले / रिटर्न आइटम", addExchItem: "+ बदला", totalExchAmt: "कुल बदले की रकम", exchItem: "बदला आइटम", bags: "बैग", bagWt: "बैग वज़न", totalWt: "कुल वज़न", rate: "रेट ₹", itemAmtCol: "आइटम रकम ₹", itemsShort: "आइटम", exchShort: "बदला / Exch", expLedger: "खर्च खाता", fromParty: "किस खाते से", toParty: "किस खाते में", quickLedger: "त्वरित नया खाता", name: "नाम", group: "ग्रुप", saveSelect: "सेव और चुनें", close: "बंद करें", note: "नोट / विवरण", saveEntry: "एंट्री सेव करें", deleteEntry: "डिलीट", daybookTitle: "डे बुक (1 क्लिक = सेलेक्ट, 2 क्लिक = खोलें)", searchPlaceholderLbl: "सर्च (नाम / वाउचर / आइटम)", actionCol: "कार्रवाई", startDate: "शुरुआत तारीख", endDate: "आखिरी तारीख", today: "आज", allDates: "सभी तारीखें", debitDr: "डेबिट (Dr)", creditCr: "क्रेडिट (Cr)", newEntryBtn: "+ नई एंट्री", editMasterBtn: "खाता एडिट", pdfPrint: "PDF / प्रिंट", particulars: "विवरण व नोट", weight: "वज़न", balance: "बैलेंस", createEditLedger: "नया खाता बनाएं / एडिट करें", openBal: "ओपनिंग बैलेंस ₹", openType: "प्रकार", saveLedger: "खाता सेव करें", cancel: "रद्द करें", ledgerListTitle: "खाता सूची (क्लिक करके लेज़र खोलें)", opening: "ओपनिंग", openingBF: "ओपनिंग बैलेंस (b/f)", closingLabel: "क्लोजिंग", bsTitle: "Balance Sheet (Tally ERP Style)", addEditItem: "आइटम जोड़ें / एडिट करें", openWt: "ओपनिंग वज़न", saveItem: "आइटम सेव करें", stockList: "स्टॉक सूची", inWt: "आवक", outWt: "जावक", closeWt: "बचा वज़न", sheetSync: "Google Sheet सिंक", autoSync: "ऑटो-सिंक चालू रखें", pullSheet: "⬇️ शीट से डेटा लाएं", pushSheet: "⬆️ शीट पर डेटा भेजें", offlineBackup: "ऑफ़लाइन बैकअप (.json)", dlBackup: "⬇️ बैकअप डाउनलोड करें", restoreBackup: "⬆️ बैकअप रिस्टोर करें", optSale: "बिक्री (Sale)", optPurchase: "खरीद (Purchase)", optReceipt: "प्राप्ति (Receipt)", optPayment: "भुगतान (Payment)", optExpense: "खर्च (Expense)", optTransfer: "पार्टी ट्रांसफर", noEntries: "इस खाते में कोई एंट्री नहीं है।" },
+      en: { appTitle: "Tally Accounting", coPrefix: "Company: ", syncNow: "🔄 Sync Now", back: "← Back", navCompany: "Company", navDashboard: "Dashboard", navEntry: "Entry", navDaybook: "Day Book", navParty: "Ledgers", navPNL: "P&L (Tally 9)", navBS: "Balance Sheet", navStock: "Item Stock", navBackup: "Sync & Backup", createCo: "Create Company", coName: "Company Name", mobile: "Mobile No.", address: "Address", createOpenCo: "Create & Open", selectCo: "Select Company", status: "Status", open: "Open", active: "Active", openBtn: "Open", dashSummary: "Dashboard Summary", cashBal: "Cash in Hand", recvDr: "Receivables (Dr)", payCr: "Payables (Cr)", totalSale: "Total Sale", recentEntries: "Recent Entries (1 Click = Select, 2 Clicks = Open)", voucherShort: "Vch No", date: "Date", type: "Type", party: "Party", details: "Details", amount: "Amount", newEntry: "New Entry", mode: "Mode", partyName: "Party Name", plusLedger: "+ New Ledger", itemDetails: "Item Details (Bags, Wt, Rate, Amt)", addItem: "+ Item", totalItemsAmt: "Total Items Amount", exchMultiTitle: "Exchange / Return Items", addExchItem: "+ Exch", totalExchAmt: "Total Exchange Amount", exchItem: "Exchange Item", bags: "Bags", bagWt: "Wt / Bag", totalWt: "Total Weight", rate: "Rate ₹", itemAmtCol: "Item Amt ₹", itemsShort: "Items", exchShort: "Exch", expLedger: "Expense Ledger", fromParty: "From Party", toParty: "To Party", quickLedger: "Quick New Ledger", name: "Name", group: "Group", saveSelect: "Save & Select", close: "Close", note: "Note / Narration", saveEntry: "Save Entry", deleteEntry: "Delete", daybookTitle: "Day Book (1 Click = Select, 2 Clicks = Open)", searchPlaceholderLbl: "Search (Name / Vch / Item)", actionCol: "Action", startDate: "Start Date", endDate: "End Date", today: "Today", allDates: "All Dates", debitDr: "Debit (Dr)", creditCr: "Credit (Cr)", newEntryBtn: "+ New Entry", editMasterBtn: "Edit Master", pdfPrint: "PDF / Print", particulars: "Particulars & Narration", weight: "Weight", balance: "Balance", createEditLedger: "Create / Edit Ledger", openBal: "Opening Balance ₹", openType: "Type", saveLedger: "Save Ledger", cancel: "Cancel", ledgerListTitle: "Ledger List (Click to Open)", opening: "Opening", openingBF: "Opening Balance (b/f)", closingLabel: "Closing", bsTitle: "Balance Sheet (Tally ERP Style)", addEditItem: "Add / Edit Item", openWt: "Opening Wt", saveItem: "Save Item", stockList: "Stock List", inWt: "In Wt", outWt: "Out Wt", closeWt: "Closing Wt", sheetSync: "Google Sheet Sync", autoSync: "Enable Auto-Sync", pullSheet: "⬇️ Pull from Sheet", pushSheet: "⬆️ Push to Sheet", offlineBackup: "Offline Backup (.json)", dlBackup: "⬇️ Download Backup", restoreBackup: "⬆️ Restore Backup", optSale: "Sale", optPurchase: "Purchase", optReceipt: "Receipt", optPayment: "Payment", optExpense: "Expense", optTransfer: "Party Transfer", noEntries: "No entries in this ledger." }
+    };
+
+    let appLang = localStorage.getItem(K_LANG) === "en" ? "en" : "hi";
+    function t(k) { return (I18N[appLang] && I18N[appLang][k]) || I18N.hi[k] || k; }
+    function applyAppLang() { document.documentElement.lang = appLang; document.getElementById("btnLangToggle").textContent = appLang === "hi" ? "English" : "हिंदी"; document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (I18N[appLang] && I18N[appLang][k] !== undefined) el.textContent = I18N[appLang][k]; }); applyVoucherTheme(); renderAll(); }
+    function toggleAppLang() { appLang = appLang === "hi" ? "en" : "hi"; localStorage.setItem(K_LANG, appLang); applyAppLang(); }
+
+    let itemRowSeq = 0, exchRowSeq = 0, autoSyncTimer = null, isSyncing = false, selectedEntryId = null;
+    let currentOpenedLedger = "", currentBSDrill = "", navHistory = [], pnlStack = [];
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("eDate").value = todayStr;
+    document.getElementById("dbStartDate").value = "";
+    document.getElementById("dbEndDate").value = "";
+
+    function typeColorClass(type) { if (type === "SALE" || type === "RECEIPT") return "green"; if (type === "TRANSFER") return "blue"; return "red"; }
+    function typeBadgeHtml(type) { const c = typeColorClass(type); const map = { SALE: t("optSale"), PURCHASE: t("optPurchase"), RECEIPT: t("optReceipt"), PAYMENT: t("optPayment"), EXPENSE: t("optExpense"), TRANSFER: t("optTransfer") }; return `<span class="vbadge vbadge-${c}">${map[type] || type}</span>`; }
+    function applyVoucherTheme() { const type = document.getElementById("eType").value, cls = "vtheme-" + typeColorClass(type); document.getElementById("voucherFormBox").className = "box voucher-box " + cls; document.getElementById("voucherBanner").className = "v-banner " + cls; const map = { SALE: t("optSale"), PURCHASE: t("optPurchase"), RECEIPT: t("optReceipt"), PAYMENT: t("optPayment"), EXPENSE: t("optExpense"), TRANSFER: t("optTransfer") }; document.getElementById("voucherTypeTag").textContent = map[type] || type; }
+
+    function snapshotNav() { const activeView = document.querySelector(".view.active"); return { tab: activeView ? activeView.id.replace("tab-", "") : "dashboard", ledger: currentOpenedLedger, drill: currentBSDrill }; }
+    function pushNav() { const cur = snapshotNav(), prev = navHistory[navHistory.length - 1]; if (!prev || prev.tab !== cur.tab || prev.ledger !== cur.ledger || prev.drill !== cur.drill) navHistory.push(cur); }
+    function applyNavState(st) {
+      currentOpenedLedger = ""; currentBSDrill = "";
+      document.getElementById("ledgerStatementBox").classList.add("hidden"); document.getElementById("ledgerMasterArea").classList.remove("hidden"); document.getElementById("bsDrillPanel").classList.add("hidden");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === st.tab));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "tab-" + st.tab));
+      if (st.tab === "backup") syncCfgToInputs();
+      if (st.tab === "party" && st.ledger) openLedgerStatement(st.ledger, false);
+      else if (st.tab === "balancesheet" && st.drill) openBSDrill(st.drill, false);
+      else renderAll();
+    }
+    function navigateTab(tab) { pushNav(); applyNavState({ tab, ledger: "", drill: "" }); }
+    function goBackGlobal() {
+      const pnlView = document.getElementById("tab-pnl");
+      if (pnlView && pnlView.classList.contains("active") && pnlStack.length) { stepBackPNLDrill(); return; }
+      if (currentBSDrill) { closeBSDrill(); return; }
+      if (currentOpenedLedger) { closeLedgerStatement(); return; }
+      const prev = navHistory.pop(); applyNavState(prev || { tab: "dashboard", ledger: "", drill: "" });
+    }
+
+    document.addEventListener("keydown", e => {
+      const tag = (e.target && e.target.tagName || "").toLowerCase();
+      const entryView = document.getElementById("tab-entry");
+      if (e.key === "Enter" && entryView && entryView.classList.contains("active") && (tag === "input" || tag === "select")) {
+        const type = e.target.type || "";
+        if (type !== "button" && type !== "submit") {
+          const focusables = Array.from(entryView.querySelectorAll("input:not([type=hidden]):not([disabled]):not([readonly]), select:not([disabled])"))
+            .filter(el => el.offsetParent !== null);
+          const idx = focusables.indexOf(e.target);
+          if (idx >= 0 && idx < focusables.length - 1) {
+            e.preventDefault();
+            document.querySelectorAll(".dropdown-list").forEach(d => d.style.display = "none");
+            focusables[idx + 1].focus();
+            return;
+          }
+        }
+      }
+      if (e.key === "Backspace" && tag !== "input" && tag !== "textarea" && tag !== "select") { e.preventDefault(); goBackGlobal(); }
+      if (e.key === "Enter" && selectedEntryId && tag !== "input" && tag !== "textarea" && tag !== "select") { editEntry(selectedEntryId); }
+      if (e.key === "s" && !e.ctrlKey && !e.metaKey && tag !== "input" && tag !== "textarea" && tag !== "select") { const bsView = document.getElementById("tab-balancesheet"); if (bsView && bsView.classList.contains("active")) openBSDrill("STOCK"); }
+    });
+
+    function fmt(n) { return Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fmtDateDMY(iso) { if (!iso) return ""; const p = String(iso).split("-"); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
+    function isCashLikeMode(m) { return m === "CASH" || m === "ONLINE" || m === "BANK"; }
+
+    function getSyncCfg() { try { const c = JSON.parse(localStorage.getItem(K_SYNC_CFG)) || {}; return { url: String(c.url || "").trim(), key: String(c.key || "1212").trim() || "1212", autoSync: c.autoSync !== false, lastSyncLabel: String(c.lastSyncLabel || "-") }; } catch { return { url: "", key: "1212", autoSync: true, lastSyncLabel: "-" }; } }
+    function setSyncCfg(p) { const n = { ...getSyncCfg(), ...p }; localStorage.setItem(K_SYNC_CFG, JSON.stringify(n)); renderSyncStatusUI(); return n; }
+    function syncCfgToInputs() { const c = getSyncCfg(); document.getElementById("syncUrlInput").value = c.url; document.getElementById("syncKeyInput").value = c.key; document.getElementById("chkAutoSync").checked = c.autoSync; renderSyncStatusUI(); }
+    function saveSyncConfigFromUI() { setSyncCfg({ url: document.getElementById("syncUrlInput").value.trim(), key: document.getElementById("syncKeyInput").value.trim() || "1212", autoSync: document.getElementById("chkAutoSync").checked }); }
+    function renderSyncStatusUI(txt) { const c = getSyncCfg(); const s = txt || (c.url ? (c.autoSync ? "Auto ON" : "Ready") : "URL"); document.getElementById("topSyncStatus").textContent = "Sync: " + s; document.getElementById("syncDetailStatus").innerHTML = `<strong>Sync:</strong> ${s} | <strong>Last:</strong> ${c.lastSyncLabel}`; }
+    function getCompanies() { try { const c = JSON.parse(localStorage.getItem(K_COMPANIES)); return Array.isArray(c) && c.length ? c : [{ id: "main_co", name: "Main Business", mobile: "", address: "" }]; } catch { return [{ id: "main_co", name: "Main Business", mobile: "", address: "" }]; } }
+    function getActiveCompanyId() { const l = getCompanies(), cur = localStorage.getItem(K_ACTIVE_CO); return l.some(x => x.id === cur) ? cur : l[0].id; }
+    function setActiveCompany(id) { localStorage.setItem(K_ACTIVE_CO, id); navigateTab("dashboard"); scheduleAutoSyncPush(); }
+    function createCompany() { const name = document.getElementById("cName").value.trim(); if (!name) return; const l = getCompanies(); const co = { id: "co_" + Date.now(), name, mobile: document.getElementById("cMobile").value.trim(), address: document.getElementById("cAddress").value.trim() }; l.push(co); localStorage.setItem(K_COMPANIES, JSON.stringify(l)); setActiveCompany(co.id); }
+    function coKey(s) { return `tally_co_${getActiveCompanyId()}_${s}`; }
+
+    function sortEntriesAsc(list) { return [...(Array.isArray(list) ? list : [])].sort((a, b) => { const da = String(a.date || ""), db = String(b.date || ""); if (da !== db) return da.localeCompare(db); return Number(a.id || 0) - Number(b.id || 0); }); }
+    function renumberVouchersByDate(list, prefix = "VCH-") { const asc = sortEntriesAsc(list); return asc.map((r, idx) => ({ ...r, voucherNo: `${prefix}${idx + 1}` })); }
+    function getEntries() { try { const raw = JSON.parse(localStorage.getItem(coKey("entries"))) || []; return sortEntriesAsc(raw).reverse(); } catch { return []; } }
+    function setEntries(v) { const renumbered = renumberVouchersByDate(v); localStorage.setItem(coKey("entries"), JSON.stringify(renumbered)); renderAll(); scheduleAutoSyncPush(); }
+    function getParties() { try { const a = JSON.parse(localStorage.getItem(coKey("parties"))) || []; if (!a.some(p => p.name && p.name.toLowerCase() === "cash")) a.unshift({ name: "Cash", group: "CASH_BANK", mobile: "-", address: "Cash", openBal: 0, openType: "CR" }); return a; } catch { return [{ name: "Cash", group: "CASH_BANK", mobile: "-", address: "Cash", openBal: 0, openType: "CR" }]; } }
+    function setParties(v) { localStorage.setItem(coKey("parties"), JSON.stringify(v)); renderAll(); scheduleAutoSyncPush(); }
+    function ensurePartyExists(name, group = "SUNDRY_DEBTORS") {
+      const clean = String(name || "").trim(); if (!clean || clean.toLowerCase() === "cash") return;
+      const list = getParties();
+      if (!list.some(p => p.name && p.name.toLowerCase() === clean.toLowerCase())) {
+        list.push({ name: clean, group, mobile: "", address: "", openBal: 0, openType: "DR" });
+        localStorage.setItem(coKey("parties"), JSON.stringify(list));
+      }
+    }
+    function getItems() { try { return JSON.parse(localStorage.getItem(coKey("items"))) || []; } catch { return []; } }
+    function setItems(v) { localStorage.setItem(coKey("items"), JSON.stringify(v)); renderAll(); scheduleAutoSyncPush(); }
+
+    function getAllKnownItems() {
+      const map = new Map();
+      getItems().forEach(it => { if (it && it.name) map.set(it.name.toLowerCase(), { name: it.name, wtPerBag: Number(it.wtPerBag || 0), rate: Number(it.rate || 0) }); });
+      getEntries().forEach(r => {
+        (r.items || []).forEach(ln => { if (ln && ln.item && !map.has(ln.item.toLowerCase())) map.set(ln.item.toLowerCase(), { name: ln.item, wtPerBag: Number(ln.wtPerBag || 0), rate: Number(ln.rate || 0) }); });
+        const exList = Array.isArray(r.exchanges) ? r.exchanges : (r.exchange && Array.isArray(r.exchange.items) ? r.exchange.items : (r.exchange ? [r.exchange] : []));
+        exList.forEach(ln => { if (ln && ln.item && ln.item !== "Exchange" && !map.has(ln.item.toLowerCase())) map.set(ln.item.toLowerCase(), { name: ln.item, wtPerBag: Number(ln.wtPerBag || 0), rate: Number(ln.rate || 0) }); });
+      });
+      return Array.from(map.values());
+    }
+
+    function getPreviewVoucherNoForDate(dateStr, editId = "") { const existing = getEntries().filter(r => String(r.id) !== String(editId)); const sim = [...existing, { id: editId ? Number(editId) : Number.MAX_SAFE_INTEGER, date: dateStr || todayStr }]; const asc = sortEntriesAsc(sim); const pos = asc.findIndex(r => String(r.id) === String(editId ? Number(editId) : Number.MAX_SAFE_INTEGER)); return `VCH-${(pos >= 0 ? pos : asc.length - 1) + 1}`; }
+    function syncAutoVoucherPreview() { const editId = document.getElementById("editEntryId").value; const dateStr = document.getElementById("eDate").value || todayStr; document.getElementById("eVoucherNo").value = getPreviewVoucherNoForDate(dateStr, editId); }
+    function getNextVoucherNo() { return getPreviewVoucherNoForDate(document.getElementById("eDate").value || todayStr, ""); }
+
+    function touchLocalUpdatedAt() { const n = Date.now(); localStorage.setItem(coKey("updatedAt"), String(n)); return n; }
+    function getLocalUpdatedAt() { return Number(localStorage.getItem(coKey("updatedAt")) || 0); }
+    function scheduleAutoSyncPush() { touchLocalUpdatedAt(); const c = getSyncCfg(); if (!c.url || !c.autoSync) return; clearTimeout(autoSyncTimer); autoSyncTimer = setTimeout(() => pushToCloud(false), 900); }
+    async function pushToCloud(showAlert = false) { const c = getSyncCfg(); if (!c.url || isSyncing) return; isSyncing = true; renderSyncStatusUI("Pushing..."); try { const snap = { updatedAt: getLocalUpdatedAt() || Date.now(), companies: getCompanies(), activeCompanyId: getActiveCompanyId(), parties: getParties(), items: getItems(), entries: getEntries() }; const res = await fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: c.key, updatedAt: snap.updatedAt, payload: JSON.stringify(snap) }) }); const d = await res.json(); if (!d || !d.ok) throw new Error(d && d.error || "Sync failed"); setSyncCfg({ lastSyncLabel: new Date().toLocaleTimeString() }); if (showAlert) alert("OK"); } catch (e) { renderSyncStatusUI("Error"); if (showAlert) alert(e.message); } finally { isSyncing = false; } }
+    async function pullFromCloud(showAlert = false) { const c = getSyncCfg(); if (!c.url || isSyncing) return; isSyncing = true; renderSyncStatusUI("Pulling..."); try { const sep = c.url.includes("?") ? "&" : "?"; const res = await fetch(`${c.url}${sep}key=${encodeURIComponent(c.key)}&t=${Date.now()}`); const d = await res.json(); if (!d || !d.ok) throw new Error(d && d.error || "Fetch failed"); if (d.payload) { const snap = JSON.parse(d.payload); if (Array.isArray(snap.entries)) { if (Array.isArray(snap.parties)) localStorage.setItem(coKey("parties"), JSON.stringify(snap.parties)); if (Array.isArray(snap.items)) localStorage.setItem(coKey("items"), JSON.stringify(snap.items)); localStorage.setItem(coKey("entries"), JSON.stringify(renumberVouchersByDate(snap.entries))); localStorage.setItem(coKey("updatedAt"), String(d.updatedAt || Date.now())); renderAll(); } } setSyncCfg({ lastSyncLabel: new Date().toLocaleTimeString() }); if (showAlert) alert("OK"); } catch (e) { renderSyncStatusUI("Error"); if (showAlert) alert(e.message); } finally { isSyncing = false; } }
+    async function manualSyncNow() { await pullFromCloud(false); await pushToCloud(true); }
+
+    function setTodayRange() { document.getElementById("dbStartDate").value = todayStr; document.getElementById("dbEndDate").value = todayStr; renderAll(); }
+    function clearDateRange() { document.getElementById("dbStartDate").value = ""; document.getElementById("dbEndDate").value = ""; document.getElementById("dbSearchInput").value = ""; renderAll(); }
+    function setLedgerTodayRange() { document.getElementById("lgStartDate").value = todayStr; document.getElementById("lgEndDate").value = todayStr; if (currentOpenedLedger) renderLedgerStatementContent(currentOpenedLedger); }
+    function clearLedgerDateRange() { document.getElementById("lgStartDate").value = ""; document.getElementById("lgEndDate").value = ""; if (currentOpenedLedger) renderLedgerStatementContent(currentOpenedLedger); }
+    function openNewEntryTab() { pushNav(); cancelEntryEdit(); document.getElementById("entryFormTitle").textContent = t("newEntry"); document.getElementById("btnDeleteEntry").classList.add("hidden"); applyNavState({ tab: "entry", ledger: "", drill: "" }); setTimeout(() => { const d = document.getElementById("eDate"); if (d) d.focus(); }, 40); }
+
+    function updatePartyBalBadge(inputId, badgeId) {
+      const badge = document.getElementById(badgeId), inp = document.getElementById(inputId);
+      if (!badge || !inp) return;
+      const name = inp.value.trim(); if (!name) { badge.classList.add("hidden"); return; }
+      const { balMap } = computeStateMaps();
+      const key = Object.keys(balMap).find(k => k.toLowerCase() === name.toLowerCase());
+      if (!key) { badge.classList.add("hidden"); return; }
+      const v = Number(balMap[key] || 0), isCash = key.toLowerCase() === "cash";
+      const side = isCash ? (v >= 0 ? "Cr" : "Dr") : (v >= 0 ? "Dr" : "Cr");
+      badge.className = "cur-bal-badge " + (side === "Dr" ? "dr" : "cr");
+      badge.textContent = `${t("closingLabel") || "Closing"}: ₹${fmt(Math.abs(v))} ${side}`;
+      badge.classList.remove("hidden");
+    }
+
+    function showItemDropdown(inputEl, kind) {
+      const box = inputEl.closest(".search-box"); if (!box) return;
+      const dd = box.querySelector(".item-dropdown"); if (!dd) return;
+      const q = inputEl.value.trim().toLowerCase();
+      const pool = getAllKnownItems().filter(it => !q || it.name.toLowerCase().includes(q));
+      dd.innerHTML = ""; if (!pool.length) { dd.style.display = "none"; return; }
+      pool.forEach(it => {
+        const d = document.createElement("div"); d.className = "dropdown-item"; d.textContent = it.rate ? `${it.name} (₹${it.rate})` : it.name;
+        d.addEventListener("pointerdown", ev => {
+          ev.preventDefault();
+          inputEl.value = it.name;
+          const row = inputEl.closest(kind === "exch" ? ".exch-line-box" : ".item-line-box");
+          if (row) {
+            const wbEl = row.querySelector(kind === "exch" ? ".xi-wtbag" : ".ti-wtbag");
+            const rtEl = row.querySelector(kind === "exch" ? ".xi-rate" : ".ti-rate");
+            if (wbEl && !wbEl.value && it.wtPerBag) wbEl.value = it.wtPerBag;
+            if (rtEl && !rtEl.value && it.rate) rtEl.value = it.rate;
+            if (kind === "exch") onExchBagsChange(wbEl || rtEl); else onTradeBagsChange(wbEl || rtEl);
+          }
+          dd.style.display = "none";
+        });
+        dd.appendChild(d);
+      });
+      dd.style.display = "block";
+    }
+
+    function addTradeItemRow(prefill = {}) {
+      const id = ++itemRowSeq, div = document.createElement("div");
+      div.className = "item-line-box";
+      div.innerHTML = `<div class="item-line-top"><span>#${id}</span><button type="button" class="mini del" onclick="removeTradeItemRow(this)">×</button></div><div class="grid5"><div class="search-box"><label style="margin-top:0;">${t("item") || "Item"}</label><input type="text" class="ti-name" lang="hi" autocomplete="off" value="${prefill.item || ""}" onfocus="showItemDropdown(this,'main')" oninput="showItemDropdown(this,'main')" /><div class="dropdown-list item-dropdown"></div></div><div><label style="margin-top:0;">${t("bags")}</label><input type="number" class="ti-bags" step="any" value="${prefill.bags || ""}" oninput="onTradeBagsChange(this)" /></div><div><label style="margin-top:0;">${t("bagWt")}</label><input type="number" class="ti-wtbag" step="any" value="${prefill.wtPerBag || ""}" oninput="onTradeBagsChange(this)" /></div><div><label style="margin-top:0;">${t("totalWt")}</label><input type="number" class="ti-wt" step="any" value="${prefill.totalWt || ""}" oninput="onTradeWtChange(this)" /></div><div><label style="margin-top:0;">${t("rate")} / ${t("amount")}</label><div style="display:flex;gap:3px;"><input type="number" class="ti-rate" step="any" placeholder="Rate" value="${prefill.rate || ""}" oninput="onTradeRateChange(this)" style="width:46%;margin-top:2px;" /><input type="number" class="ti-amt" step="any" placeholder="Amt ₹" value="${prefill.amount || ""}" oninput="onTradeAmtChange(this)" style="width:54%;margin-top:2px;" /></div></div></div>`;
+      document.getElementById("tradeItemRowsContainer").appendChild(div);
+      recalcSettleSummary();
+    }
+    function removeTradeItemRow(btn) { const boxes = document.querySelectorAll("#tradeItemRowsContainer .item-line-box"); if (boxes.length <= 1) return; const el = btn.closest(".item-line-box"); if (el) el.remove(); recalcSettleSummary(); }
+    function resetTradeItemRows(rows = [{}]) { document.getElementById("tradeItemRowsContainer").innerHTML = ""; rows.forEach(r => addTradeItemRow(r)); }
+    function onTradeBagsChange(el) { const b = el.closest(".item-line-box"); if (!b) return; const bags = parseFloat(b.querySelector(".ti-bags").value), wb = parseFloat(b.querySelector(".ti-wtbag").value); if (bags > 0 && wb > 0) b.querySelector(".ti-wt").value = +(bags * wb).toFixed(2); onTradeWtChange(el); }
+    function onTradeWtChange(el) { const b = el.closest(".item-line-box"); if (!b) return; const w = parseFloat(b.querySelector(".ti-wt").value), r = parseFloat(b.querySelector(".ti-rate").value), a = parseFloat(b.querySelector(".ti-amt").value); if (w > 0 && b.dataset.lastCalc === "amt" && a >= 0) { b.querySelector(".ti-rate").value = +(a / w).toFixed(2); } else if (w > 0 && r > 0) { b.querySelector(".ti-amt").value = +(w * r).toFixed(2); } else if (w > 0 && a > 0 && !r) { b.querySelector(".ti-rate").value = +(a / w).toFixed(2); } recalcSettleSummary(); }
+    function onTradeRateChange(el) { const b = el.closest(".item-line-box"); if (!b) return; b.dataset.lastCalc = "rate"; const w = parseFloat(b.querySelector(".ti-wt").value), r = parseFloat(b.querySelector(".ti-rate").value); if (w > 0 && r >= 0) b.querySelector(".ti-amt").value = +(w * r).toFixed(2); else if (!b.querySelector(".ti-rate").value) b.querySelector(".ti-amt").value = ""; recalcSettleSummary(); }
+    function onTradeAmtChange(el) { const b = el.closest(".item-line-box"); if (!b) return; b.dataset.lastCalc = "amt"; const w = parseFloat(b.querySelector(".ti-wt").value), a = parseFloat(b.querySelector(".ti-amt").value); if (w > 0 && a >= 0) b.querySelector(".ti-rate").value = +(a / w).toFixed(2); else if (!b.querySelector(".ti-amt").value) b.querySelector(".ti-rate").value = ""; recalcSettleSummary(); }
+
+    function addExchangeItemRow(prefill = {}) {
+      const id = ++exchRowSeq, div = document.createElement("div");
+      div.className = "exch-line-box";
+      div.innerHTML = `<div class="item-line-top"><span>#${id}</span><button type="button" class="mini del" onclick="removeExchangeItemRow(this)">×</button></div><div class="grid5"><div class="search-box"><label style="margin-top:0;">${t("exchItem")}</label><input type="text" class="xi-name" lang="hi" autocomplete="off" value="${prefill.item || ""}" onfocus="showItemDropdown(this,'exch')" oninput="showItemDropdown(this,'exch')" /><div class="dropdown-list item-dropdown"></div></div><div><label style="margin-top:0;">${t("bags")}</label><input type="number" class="xi-bags" step="any" value="${prefill.bags || ""}" oninput="onExchBagsChange(this)" /></div><div><label style="margin-top:0;">${t("bagWt")}</label><input type="number" class="xi-wtbag" step="any" value="${prefill.wtPerBag || ""}" oninput="onExchBagsChange(this)" /></div><div><label style="margin-top:0;">${t("totalWt")}</label><input type="number" class="xi-wt" step="any" value="${prefill.totalWt || ""}" oninput="onExchWtChange(this)" /></div><div><label style="margin-top:0;">${t("rate")} / ${t("amount")}</label><div style="display:flex;gap:3px;"><input type="number" class="xi-rate" step="any" placeholder="Rate" value="${prefill.rate || ""}" oninput="onExchRateChange(this)" style="width:46%;margin-top:2px;" /><input type="number" class="xi-amt" step="any" placeholder="Amt ₹" value="${prefill.amount || ""}" oninput="onExchAmtChange(this)" style="width:54%;margin-top:2px;" /></div></div></div>`;
+      document.getElementById("exchangeRowsContainer").appendChild(div);
+      recalcSettleSummary();
+    }
+    function removeExchangeItemRow(btn) { const boxes = document.querySelectorAll("#exchangeRowsContainer .exch-line-box"); if (boxes.length <= 1) return; const el = btn.closest(".exch-line-box"); if (el) el.remove(); recalcSettleSummary(); }
+    function resetExchangeRows(rows = [{}]) { document.getElementById("exchangeRowsContainer").innerHTML = ""; rows.forEach(r => addExchangeItemRow(r)); }
+    function onExchBagsChange(el) { const b = el.closest(".exch-line-box"); if (!b) return; const bags = parseFloat(b.querySelector(".xi-bags").value), wb = parseFloat(b.querySelector(".xi-wtbag").value); if (bags > 0 && wb > 0) b.querySelector(".xi-wt").value = +(bags * wb).toFixed(2); onExchWtChange(el); }
+    function onExchWtChange(el) { const b = el.closest(".exch-line-box"); if (!b) return; const w = parseFloat(b.querySelector(".xi-wt").value), r = parseFloat(b.querySelector(".xi-rate").value), a = parseFloat(b.querySelector(".xi-amt").value); if (w > 0 && b.dataset.lastCalc === "amt" && a >= 0) { b.querySelector(".xi-rate").value = +(a / w).toFixed(2); } else if (w > 0 && r > 0) { b.querySelector(".xi-amt").value = +(w * r).toFixed(2); } else if (w > 0 && a > 0 && !r) { b.querySelector(".xi-rate").value = +(a / w).toFixed(2); } recalcSettleSummary(); }
+    function onExchRateChange(el) { const b = el.closest(".exch-line-box"); if (!b) return; b.dataset.lastCalc = "rate"; const w = parseFloat(b.querySelector(".xi-wt").value), r = parseFloat(b.querySelector(".xi-rate").value); if (w > 0 && r >= 0) b.querySelector(".xi-amt").value = +(w * r).toFixed(2); else if (!b.querySelector(".xi-rate").value) b.querySelector(".xi-amt").value = ""; recalcSettleSummary(); }
+    function onExchAmtChange(el) { const b = el.closest(".exch-line-box"); if (!b) return; b.dataset.lastCalc = "amt"; const w = parseFloat(b.querySelector(".xi-wt").value), a = parseFloat(b.querySelector(".xi-amt").value); if (w > 0 && a >= 0) b.querySelector(".xi-rate").value = +(a / w).toFixed(2); else if (!b.querySelector(".xi-amt").value) b.querySelector(".xi-rate").value = ""; recalcSettleSummary(); }
+
+    function toggleExchangeBox() {
+      const checked = document.getElementById("chkHasExchange").checked;
+      document.getElementById("exchangeItemBox").classList.toggle("hidden", !checked);
+      document.getElementById("tradeSplitGrid").classList.toggle("single-col", !checked);
+      if (checked && !document.querySelector("#exchangeRowsContainer .exch-line-box")) resetExchangeRows([{}]);
+      recalcSettleSummary();
+    }
+    function recalcSettleSummary() {
+      let s = 0; document.querySelectorAll("#tradeItemRowsContainer .ti-amt").forEach(el => s += parseFloat(el.value) || 0);
+      let ex = 0; if (document.getElementById("chkHasExchange").checked) document.querySelectorAll("#exchangeRowsContainer .xi-amt").forEach(el => ex += parseFloat(el.value) || 0);
+      const type = document.getElementById("eType").value, mode = document.getElementById("eMode").value, diff = s - ex, hasEx = ex > 0 || document.getElementById("chkHasExchange").checked;
+      document.getElementById("multiItemsTotalDisp").textContent = fmt(s); document.getElementById("multiExchTotalDisp").textContent = fmt(ex);
+      document.getElementById("sumMainAmt").textContent = fmt(s); document.getElementById("sumExchAmt").textContent = fmt(ex);
+      const netLbl = diff > 0 ? (type === "PURCHASE" ? "आपको देने हैं (Net Pay)" : "लेने हैं (Net Recv)") : (diff < 0 ? (type === "PURCHASE" ? "वापस लेने हैं (Net Recv)" : "देने हैं (Net Pay)") : "हिसाब बराबर");
+      document.getElementById("sumNetLabel").textContent = netLbl; document.getElementById("sumBalAmt").textContent = fmt(Math.abs(diff));
+      const showSettle = hasEx && mode !== "EXCHANGE" && Math.abs(diff) > 0.001;
+      document.getElementById("settleCashBox").classList.toggle("hidden", !showSettle);
+      if (showSettle) { const settleMode = document.getElementById("eSettleMode").value, settleAmt = settleMode === "UDHAAR" ? 0 : (parseFloat(document.getElementById("eSettleAmt").value) || 0); document.getElementById("eFinalUdhaarDisp").value = `₹${fmt(Math.max(0, Math.abs(diff) - settleAmt))}`; }
+    }
+
+    function onEntryTypeChange() {
+      const type = document.getElementById("eType").value;
+      const isTrade = type === "SALE" || type === "PURCHASE";
+      document.getElementById("eTradeSec").classList.toggle("hidden", !isTrade);
+      document.getElementById("bannerPartyWrap").classList.toggle("hidden", !isTrade);
+      document.getElementById("exchToggleCell").classList.toggle("hidden", !isTrade);
+      document.getElementById("eModeRow").classList.toggle("hidden", !isTrade);
+      document.getElementById("eReceiptSec").classList.toggle("hidden", type !== "RECEIPT");
+      document.getElementById("ePaymentSec").classList.toggle("hidden", type !== "PAYMENT");
+      document.getElementById("eExpSec").classList.toggle("hidden", type !== "EXPENSE");
+      document.getElementById("eTransSec").classList.toggle("hidden", type !== "TRANSFER");
+      applyVoucherTheme(); recalcSettleSummary();
+    }
+    function openQuickPanel(kind, targetId) { document.getElementById("quickLedgerPanel").classList.remove("hidden"); document.getElementById("qLedgerTargetInput").value = targetId; if (kind === "expense") document.getElementById("qLGroup").value = "EXPENSES"; }
+    function closeQuickPanels() { document.getElementById("quickLedgerPanel").classList.add("hidden"); }
+    function saveQuickLedger() { const name = document.getElementById("qLName").value.trim(); if (!name) return; const l = getParties(); l.push({ name, group: document.getElementById("qLGroup").value, mobile: document.getElementById("qLMobile").value.trim(), address: "", openBal: 0, openType: "DR" }); setParties(l); const tId = document.getElementById("qLedgerTargetInput").value; if (tId && document.getElementById(tId)) { document.getElementById(tId).value = name; const bMap = { eParty: "balEParty", rcParty: "balRcParty", pmParty: "balPmParty", trFrom: "balTrFrom", trTo: "balTrTo" }; if (bMap[tId]) updatePartyBalBadge(tId, bMap[tId]); } closeQuickPanels(); }
+    function showSearchList(kind, inputId, ddId) {
+      const inp = document.getElementById(inputId), q = inp.value.trim().toLowerCase(), dd = document.getElementById(ddId);
+      const pool = getParties().filter(p => p.name.toLowerCase() !== "cash").filter(p => kind !== "expense" ? p.group !== "EXPENSES" : true).map(p => p.name).filter(n => !q || n.toLowerCase().includes(q));
+      dd.innerHTML = ""; if (!pool.length) { dd.style.display = "none"; return; }
+      const bMap = { eParty: "balEParty", rcParty: "balRcParty", pmParty: "balPmParty", trFrom: "balTrFrom", trTo: "balTrTo" };
+      pool.forEach(n => {
+        const d = document.createElement("div"); d.className = "dropdown-item"; d.textContent = n;
+        d.addEventListener("mousedown", ev => {
+          ev.preventDefault();
+          inp.value = n;
+          dd.style.display = "none";
+          if (bMap[inputId]) updatePartyBalBadge(inputId, bMap[inputId]);
+        });
+        dd.appendChild(d);
+      });
+      dd.style.display = "block";
+    }
+    document.addEventListener("click", e => { if (!e.target.closest(".search-box")) document.querySelectorAll(".dropdown-list").forEach(d => d.style.display = "none"); });
+
+    function savePartyMaster() { const name = document.getElementById("pName").value.trim(); if (!name) return; const orig = document.getElementById("editPartyOrig").value; let l = getParties().filter(p => p.name.toLowerCase() !== name.toLowerCase()); if (orig && orig.toLowerCase() !== name.toLowerCase()) l = l.filter(p => p.name.toLowerCase() !== orig.toLowerCase()); l.push({ name, group: document.getElementById("pGroup").value, mobile: document.getElementById("pMobile").value.trim(), address: document.getElementById("pAddress").value.trim(), openBal: parseFloat(document.getElementById("pOpenBal").value) || 0, openType: document.getElementById("pOpenType").value }); const was = Boolean(currentOpenedLedger); currentOpenedLedger = ""; setParties(l); cancelPartyEdit(); if (was) openLedgerStatement(name); }
+    function editPartyMaster(name) { const p = getParties().find(x => x.name === name); if (!p) return; pushNav(); currentOpenedLedger = ""; document.getElementById("ledgerStatementBox").classList.add("hidden"); document.getElementById("ledgerMasterArea").classList.remove("hidden"); applyNavState({ tab: "party", ledger: "", drill: "" }); document.getElementById("editPartyOrig").value = p.name; document.getElementById("pName").value = p.name; document.getElementById("pGroup").value = p.group || "SUNDRY_DEBTORS"; document.getElementById("pMobile").value = p.mobile || ""; document.getElementById("pAddress").value = p.address || ""; document.getElementById("pOpenBal").value = p.openBal || 0; document.getElementById("pOpenType").value = p.openType || "DR"; document.getElementById("btnCancelParty").classList.remove("hidden"); }
+    function cancelPartyEdit() { document.getElementById("editPartyOrig").value = ""; ["pName","pMobile","pAddress","pOpenBal"].forEach(id => document.getElementById(id).value = ""); document.getElementById("btnCancelParty").classList.add("hidden"); }
+
+    function saveEntry() {
+      const editId = document.getElementById("editEntryId").value.trim();
+      const entries = getEntries();
+      const existing = editId ? entries.find(x => String(x.id) === String(editId)) : null;
+      const date = document.getElementById("eDate").value || todayStr;
+      const voucherNo = getPreviewVoucherNoForDate(date, editId);
+      const type = document.getElementById("eType").value, note = document.getElementById("eNote").value.trim();
+      let rec = { id: existing ? existing.id : Date.now(), voucherNo, type, date, note };
+      if (type === "SALE" || type === "PURCHASE") {
+        const party = document.getElementById("eParty").value.trim(); if (!party) return;
+        ensurePartyExists(party, type === "SALE" ? "SUNDRY_DEBTORS" : "SUNDRY_CREDITORS");
+        const items = []; let amt = 0, totalWt = 0, bags = 0;
+        document.querySelectorAll("#tradeItemRowsContainer .item-line-box").forEach(box => { const item = box.querySelector(".ti-name").value.trim(), b = parseFloat(box.querySelector(".ti-bags").value) || 0, wb = parseFloat(box.querySelector(".ti-wtbag").value) || 0, w = parseFloat(box.querySelector(".ti-wt").value) || (b * wb) || 0, a = parseFloat(box.querySelector(".ti-amt").value) || 0, r = parseFloat(box.querySelector(".ti-rate").value) || (w > 0 && a > 0 ? +(a / w).toFixed(2) : 0), finalA = a || (w * r) || 0; if (item && finalA > 0) { items.push({ item, bags: b, wtPerBag: wb, totalWt: w, rate: r, amount: finalA }); amt += finalA; totalWt += w; bags += b; } });
+        if (!items.length || amt <= 0) return;
+        let exchange = null, exchanges = [], exTotal = 0;
+        if (document.getElementById("chkHasExchange").checked) {
+          document.querySelectorAll("#exchangeRowsContainer .exch-line-box").forEach(box => { const item = box.querySelector(".xi-name").value.trim(), b = parseFloat(box.querySelector(".xi-bags").value) || 0, wb = parseFloat(box.querySelector(".xi-wtbag").value) || 0, w = parseFloat(box.querySelector(".xi-wt").value) || (b * wb) || 0, a = parseFloat(box.querySelector(".xi-amt").value) || 0, r = parseFloat(box.querySelector(".xi-rate").value) || (w > 0 && a > 0 ? +(a / w).toFixed(2) : 0), finalA = a || (w * r) || 0; if (item || finalA > 0) exchanges.push({ item: item || "Exchange", bags: b, wtPerBag: wb, totalWt: w, rate: r, amount: finalA }); });
+          if (exchanges.length) { exTotal = exchanges.reduce((sum, x) => sum + Number(x.amount || 0), 0); exchange = { ...exchanges[0], item: exchanges.map(x => x.item).join(", "), amount: exTotal, items: exchanges }; }
+        }
+        const mode = document.getElementById("eMode").value, settleMode = document.getElementById("eSettleMode").value;
+        const settleAmt = (exchange && mode !== "EXCHANGE" && settleMode !== "UDHAAR") ? (parseFloat(document.getElementById("eSettleAmt").value) || 0) : 0;
+        const netPartyAmt = amt - exTotal - settleAmt;
+        rec = { ...rec, party, mode, settleMode, settleAmt, items, exchange, exchanges, item: items.map(x => x.item).join(", "), bags, totalWt, amount: netPartyAmt, grossAmount: amt, exchangeAmount: exTotal };
+      } else if (type === "RECEIPT") { const party = document.getElementById("rcParty").value.trim(), amount = parseFloat(document.getElementById("rcAmt").value) || 0; if (!party || amount <= 0) return; ensurePartyExists(party, "SUNDRY_DEBTORS"); rec = { ...rec, party, amount }; }
+      else if (type === "PAYMENT") { const party = document.getElementById("pmParty").value.trim(), amount = parseFloat(document.getElementById("pmAmt").value) || 0; if (!party || amount <= 0) return; ensurePartyExists(party, "SUNDRY_CREDITORS"); rec = { ...rec, party, amount }; }
+      else if (type === "EXPENSE") { const party = document.getElementById("exParty").value.trim(), amount = parseFloat(document.getElementById("exAmt").value) || 0; if (!party || amount <= 0) return; ensurePartyExists(party, "EXPENSES"); rec = { ...rec, party, amount }; }
+      else if (type === "TRANSFER") { const fromParty = document.getElementById("trFrom").value.trim(), toParty = document.getElementById("trTo").value.trim(), amount = parseFloat(document.getElementById("trAmt").value) || 0; if (!fromParty || !toParty || amount <= 0) return; ensurePartyExists(fromParty, "SUNDRY_DEBTORS"); ensurePartyExists(toParty, "SUNDRY_DEBTORS"); rec = { ...rec, fromParty, toParty, amount }; }
+      const next = [...entries];
+      if (existing) {
+        const i = next.findIndex(x => String(x.id) === String(existing.id));
+        if (i >= 0) next[i] = rec;
+      } else next.unshift(rec);
+      setEntries(next);
+      goBackGlobal();
+    }
+
+    function editEntry(id) {
+      const r = getEntries().find(x => String(x.id) === String(id)); if (!r) return; pushNav();
+      document.querySelectorAll(".dropdown-list").forEach(d => d.style.display = "none");
+      document.getElementById("ledgerStatementBox").classList.add("hidden"); document.getElementById("bsDrillPanel").classList.add("hidden");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === "entry")); document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "tab-entry"));
+      document.getElementById("entryFormTitle").textContent = `${r.voucherNo || t("newEntry")} — Edit`; document.getElementById("editEntryId").value = String(r.id); document.getElementById("eVoucherNo").value = r.voucherNo || ""; document.getElementById("eType").value = r.type; document.getElementById("eDate").value = r.date || ""; document.getElementById("eNote").value = r.note || "";
+      document.getElementById("btnDeleteEntry").classList.remove("hidden"); onEntryTypeChange();
+      ["eParty","rcParty","pmParty","exParty","trFrom","trTo"].forEach(inpId => { const el = document.getElementById(inpId); if (el) { el.disabled = false; el.readOnly = false; } });
+      if (r.type === "SALE" || r.type === "PURCHASE") {
+        const ep = document.getElementById("eParty"); ep.value = r.party || ""; updatePartyBalBadge("eParty", "balEParty");
+        document.getElementById("eMode").value = r.mode || "UDHAAR";
+        document.getElementById("eSettleMode").value = r.settleMode || "UDHAAR";
+        document.getElementById("eSettleAmt").value = r.settleAmt || "";
+        const mainItems = (Array.isArray(r.items) && r.items.length) ? r.items : [{ item: r.item || "", bags: r.bags || "", wtPerBag: r.wtPerBag || "", totalWt: r.totalWt || "", rate: r.rate || "", amount: r.grossAmount || r.amount || "" }];
+        resetTradeItemRows(mainItems);
+        const exList = Array.isArray(r.exchanges) && r.exchanges.length ? r.exchanges : (r.exchange && Array.isArray(r.exchange.items) && r.exchange.items.length ? r.exchange.items : (r.exchange ? [r.exchange] : []));
+        const hasEx = exList.length > 0;
+        document.getElementById("chkHasExchange").checked = hasEx;
+        document.getElementById("exchangeItemBox").classList.toggle("hidden", !hasEx);
+        document.getElementById("tradeSplitGrid").classList.toggle("single-col", !hasEx);
+        resetExchangeRows(hasEx ? exList : [{}]); recalcSettleSummary();
+      }
+      else if (r.type === "RECEIPT") { document.getElementById("rcParty").value = r.party || ""; updatePartyBalBadge("rcParty", "balRcParty"); document.getElementById("rcAmt").value = r.amount || ""; }
+      else if (r.type === "PAYMENT") { document.getElementById("pmParty").value = r.party || ""; updatePartyBalBadge("pmParty", "balPmParty"); document.getElementById("pmAmt").value = r.amount || ""; }
+      else if (r.type === "EXPENSE") { document.getElementById("exParty").value = r.party || ""; document.getElementById("exAmt").value = r.amount || ""; }
+      else if (r.type === "TRANSFER") { document.getElementById("trFrom").value = r.fromParty || ""; updatePartyBalBadge("trFrom", "balTrFrom"); document.getElementById("trTo").value = r.toParty || ""; updatePartyBalBadge("trTo", "balTrTo"); document.getElementById("trAmt").value = r.amount || ""; }
+      setTimeout(() => { const d = document.getElementById("eDate"); if (d) d.focus(); }, 40);
+    }
+    function deleteEntryById(id) { if (!id || !confirm("Delete?")) return; setEntries(getEntries().filter(x => String(x.id) !== String(id))); if (selectedEntryId === Number(id)) selectedEntryId = null; }
+    function deleteCurrentEditingEntry() { const id = Number(document.getElementById("editEntryId").value); if (!id || !confirm("Delete?")) return; setEntries(getEntries().filter(x => x.id !== id)); goBackGlobal(); }
+    function cancelEntryEdit() { document.getElementById("editEntryId").value = ""; document.getElementById("btnDeleteEntry").classList.add("hidden"); ["eParty","rcParty","rcAmt","pmParty","pmAmt","exParty","exAmt","trFrom","trTo","trAmt","eNote","eSettleAmt"].forEach(id => { const el = document.getElementById(id); if (el) { el.value = ""; el.disabled = false; el.readOnly = false; } }); ["balEParty","balRcParty","balPmParty","balTrFrom","balTrTo"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); }); document.getElementById("eSettleMode").value = "UDHAAR"; document.getElementById("eVoucherNo").value = getNextVoucherNo(); document.getElementById("chkHasExchange").checked = false; document.getElementById("exchangeItemBox").classList.add("hidden"); document.getElementById("tradeSplitGrid").classList.add("single-col"); resetTradeItemRows([{}]); resetExchangeRows([{}]); applyVoucherTheme(); recalcSettleSummary(); }
+
+    function getEntryExchangeAmount(r) { if (r.exchangeAmount !== undefined) return Number(r.exchangeAmount || 0); if (r.exchange && r.exchange.amount) return Number(r.exchange.amount || 0); if (Array.isArray(r.exchanges)) return r.exchanges.reduce((s, x) => s + Number(x.amount || 0), 0); return 0; }
+    function getEntryPartyDelta(r) {
+      const gross = Number(r.grossAmount || r.amount || 0), exAmt = getEntryExchangeAmount(r), setAmt = Number(r.settleAmt || 0), mode = r.mode || "UDHAAR";
+      if (r.type === "SALE") { let dr = gross, cr = exAmt; if (isCashLikeMode(mode)) cr += gross; if (setAmt > 0 && r.settleMode !== "UDHAAR") cr += setAmt; return { dr, cr, net: dr - cr }; }
+      if (r.type === "PURCHASE") { let cr = gross, dr = exAmt; if (isCashLikeMode(mode)) dr += gross; if (setAmt > 0 && r.settleMode !== "UDHAAR") dr += setAmt; return { dr, cr, net: dr - cr }; }
+      if (r.type === "RECEIPT") return { dr: 0, cr: Number(r.amount || 0), net: -Number(r.amount || 0) };
+      if (r.type === "PAYMENT") return { dr: Number(r.amount || 0), cr: 0, net: Number(r.amount || 0) };
+      return { dr: 0, cr: 0, net: 0 };
+    }
+    function getCashInHandBalance() {
+      const parties = getParties(), entries = sortEntriesAsc(getEntries()), pm = parties.find(p => p.name && p.name.toLowerCase() === "cash") || { openBal: 0, openType: "CR" };
+      let bal = (pm.openType === "DR" ? -1 : 1) * Number(pm.openBal || 0);
+      entries.forEach(r => { const gross = Number(r.grossAmount || r.amount || 0), setAmt = Number(r.settleAmt || 0); if (r.type === "SALE" && (r.mode || "CASH") === "CASH") bal += gross; else if (r.type === "PURCHASE" && (r.mode || "CASH") === "CASH") bal -= gross; else if (r.type === "RECEIPT") bal += Number(r.amount || 0); else if (r.type === "PAYMENT" || r.type === "EXPENSE") bal -= Number(r.amount || 0); if (setAmt > 0 && r.settleMode === "CASH") bal += (r.type === "SALE" ? setAmt : -setAmt); });
+      return bal;
+    }
+
+    function renderLedgerStatementContent(name) {
+      const co = getCompanies().find(c => c.id === getActiveCompanyId()) || { name: "Main Business" }, pm = getParties().find(p => p.name === name) || { name, mobile: "-", address: "-", openBal: 0, openType: "DR" }, entries = sortEntriesAsc(getEntries());
+      const isCash = name.toLowerCase() === "cash", sD = document.getElementById("lgStartDate").value, eD = document.getElementById("lgEndDate").value;
+      let running = isCash ? ((pm.openType === "DR" ? -1 : 1) * Number(pm.openBal || 0)) : ((pm.openType === "CR" ? -1 : 1) * Number(pm.openBal || 0));
+      let openingBF = running, hasPrior = false, totalDr = 0, totalCr = 0; const itemSummary = {}, rows = [];
+      entries.forEach(r => {
+        const amt = Number(r.amount || 0), gross = Number(r.grossAmount || amt), mode = r.mode || "UDHAAR";
+        let dr = 0, cr = 0, match = false, partTxt = "";
+        if (isCash) {
+          if (r.type === "SALE" && mode === "CASH") { cr = gross; match = true; partTxt = `${t("optSale")} - ${r.party || ""}`; }
+          else if (r.type === "PURCHASE" && mode === "CASH") { dr = gross; match = true; partTxt = `${t("optPurchase")} - ${r.party || ""}`; }
+          else if (r.type === "RECEIPT") { cr = amt; match = true; partTxt = `${t("optReceipt")} (${r.party || ""})`; }
+          else if (r.type === "PAYMENT" || r.type === "EXPENSE") { dr = amt; match = true; partTxt = `${r.type === "EXPENSE" ? t("optExpense") : t("optPayment")} (${r.party || ""})`; }
+          if (Number(r.settleAmt || 0) > 0 && r.settleMode === "CASH") { const sa = Number(r.settleAmt); if (r.type === "SALE") cr += sa; else dr += sa; match = true; partTxt = partTxt || `Cash Settle (${r.party || ""})`; }
+        } else {
+          if (r.party === name) {
+            const d = getEntryPartyDelta(r); dr = d.dr; cr = d.cr; match = true;
+            const exAmt = getEntryExchangeAmount(r), exTag = exAmt > 0 ? ` + Exch ₹${fmt(exAmt)}` : "", cashTag = isCashLikeMode(mode) ? ` [${mode}]` : "";
+            partTxt = `${r.type === "SALE" ? t("optSale") : t("optPurchase")}${cashTag}${exTag} - ${r.item || ""}`;
+            if (r.type === "RECEIPT") partTxt = `${t("optReceipt")} - ${name}`;
+            if (r.type === "PAYMENT") partTxt = `${t("optPayment")} - ${name}`;
+          }
+          if (r.type === "TRANSFER") { if (r.fromParty === name) { dr = amt; match = true; partTxt = `→ ${r.toParty}`; } if (r.toParty === name) { cr = amt; match = true; partTxt = `← ${r.fromParty}`; } }
+        }
+        if (!match) return;
+        if (sD && r.date && r.date < sD) { running += isCash ? (cr - dr) : (dr - cr); openingBF = running; hasPrior = true; return; }
+        if (eD && r.date && r.date > eD) return;
+        totalDr += dr; totalCr += cr; running += isCash ? (cr - dr) : (dr - cr);
+        if ((r.type === "SALE" || r.type === "PURCHASE") && Array.isArray(r.items)) r.items.forEach(ln => { const k = `${ln.item}_${r.type}`; if (!itemSummary[k]) itemSummary[k] = { item: ln.item, kind: r.type, bags: 0, wt: 0 }; itemSummary[k].bags += Number(ln.bags || 0); itemSummary[k].wt += Number(ln.totalWt || 0); });
+        rows.push({ r, partTxt, dr, cr, bal: running });
+      });
+      const bfSide = isCash ? (openingBF >= 0 ? "Cr" : "Dr") : (openingBF >= 0 ? "Dr" : "Cr"), sideLabel = isCash ? (running >= 0 ? "Cr" : "Dr") : (running >= 0 ? "Dr" : "Cr");
+      const bfText = `₹${fmt(Math.abs(openingBF))} ${bfSide}`, closeText = `₹${fmt(Math.abs(running))} ${sideLabel}`;
+      document.getElementById("ledgerStmtTitle").textContent = `${co.name} — ${name}`;
+      document.getElementById("ledgerStmtMeta").textContent = isCash ? `${t("openingBF")}: ${bfText} | ${t("closingLabel")}: ${closeText}${sD ? " | From " + fmtDateDMY(sD) : ""}${eD ? " To " + fmtDateDMY(eD) : ""}` : `${pm.mobile || "-"} | ${pm.address || "-"} | ${t("openingBF")}: ${bfText} | ${t("closingLabel")}: ${closeText}${sD ? " | From " + fmtDateDMY(sD) : ""}${eD ? " To " + fmtDateDMY(eD) : ""}`;
+      document.getElementById("btnLedgerNewEntry").onclick = () => {
+        pushNav(); cancelEntryEdit();
+        document.getElementById("entryFormTitle").textContent = t("newEntry");
+        document.getElementById("btnDeleteEntry").classList.add("hidden");
+        applyNavState({ tab: "entry", ledger: "", drill: "" });
+        document.getElementById("eType").value = "PURCHASE"; onEntryTypeChange();
+        setTimeout(() => { const ep = document.getElementById("eParty"); if (ep) { ep.focus(); showSearchList("party", "eParty", "ddEParty"); } }, 60);
+      };
+      document.getElementById("btnLedgerEditMaster").onclick = () => editPartyMaster(name);
+      document.getElementById("ledgerItemBadges").innerHTML = Object.values(itemSummary).map(s => `<span class="item-badge ${s.kind === "PURCHASE" ? "purch" : ""}">${s.item} ${s.kind === "SALE" ? "Sale" : "Purch"}: ${fmt(s.bags)} Bags / ${fmt(s.wt)} Wt</span>`).join("");
+      document.getElementById("thTotalDr").textContent = "₹" + fmt(totalDr); document.getElementById("thTotalCr").textContent = "₹" + fmt(totalCr); document.getElementById("thClosingBal").textContent = closeText;
+      const showBF = Boolean(sD) || hasPrior || Math.abs(openingBF) > 0.0001;
+      const bfRowHtml = showBF ? `<tr class="bf-row"><td>b/f</td><td>${sD ? fmtDateDMY(sD) : "-"}</td><td>${t("openingBF")}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="${openingBF >= 0 ? "bal-recv" : "bal-pay"}">${bfText}</td></tr>` : "";
+      const txHtml = rows.map(({ r, partTxt, dr, cr, bal }) => { const lines = Array.isArray(r.items) && r.items.length ? r.items : [{}]; const exNote = r.exchange ? `<span class="narration-sub">${t("exchShort")}: ${r.exchange.item} (₹${fmt(r.exchange.amount)})</span>` : ""; const rc = "row-" + typeColorClass(r.type); const sel = selectedEntryId === r.id ? "selected-row" : ""; const bSide = isCash ? (bal >= 0 ? "Cr" : "Dr") : (bal >= 0 ? "Dr" : "Cr"); return lines.map((ln, idx) => { const lineAmt = ln.amount !== undefined ? Number(ln.amount) : ((ln.totalWt && ln.rate) ? Number(ln.totalWt) * Number(ln.rate) : 0); return `<tr class="clickable-row ${rc} ${sel}" data-eid="${r.id}"><td>${idx === 0 ? `<strong>${r.voucherNo || "-"}</strong>` : ""}</td><td>${idx === 0 ? fmtDateDMY(r.date) : ""}</td><td>${idx === 0 ? `${partTxt}${r.note ? `<span class="narration-sub">${r.note}</span>` : ""}${exNote}` : `<span class="narration-sub">${ln.item || ""}</span>`}</td><td>${ln.bags ? fmt(ln.bags) : "-"}</td><td>${ln.totalWt ? fmt(ln.totalWt) : "-"}</td><td>${ln.rate ? "₹" + fmt(ln.rate) : "-"}</td><td>${lineAmt > 0 ? "₹" + fmt(lineAmt) : "-"}</td><td class="col-dr">${idx === 0 && dr ? "₹" + fmt(dr) : "-"}</td><td class="col-cr">${idx === 0 && cr ? "₹" + fmt(cr) : "-"}</td><td class="${bal >= 0 ? "bal-recv" : "bal-pay"}">${idx === 0 ? `₹${fmt(Math.abs(bal))} ${bSide}` : ""}</td></tr>`; }).join(""); }).join("");
+      document.getElementById("ledgerStmtBody").innerHTML = bfRowHtml + (txHtml || `<tr><td colspan="10">${t("noEntries")}</td></tr>`);
+    }
+    function openLedgerStatement(name, recordHistory = true) { if (recordHistory) pushNav(); currentOpenedLedger = name; document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === "party")); document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "tab-party")); document.getElementById("ledgerMasterArea").classList.add("hidden"); document.getElementById("ledgerStatementBox").classList.remove("hidden"); renderLedgerStatementContent(name); }
+    function closeLedgerStatement() { currentOpenedLedger = ""; document.getElementById("ledgerStatementBox").classList.add("hidden"); document.getElementById("ledgerMasterArea").classList.remove("hidden"); }
+
+    function computeStateMaps() {
+      const entries = sortEntriesAsc(getEntries()), parties = getParties(), items = getItems(), balMap = {};
+      parties.forEach(p => balMap[p.name] = (p.openType === "CR" ? -1 : 1) * Number(p.openBal || 0));
+      const cashKey = Object.keys(balMap).find(k => k.toLowerCase() === "cash") || "Cash"; balMap[cashKey] = getCashInHandBalance();
+      const stockMap = {}; items.forEach(i => stockMap[i.name] = { name: i.name, wtPerBag: i.wtPerBag || 0, rate: i.rate || 0, inWt: Number(i.openWt || 0), outWt: 0 });
+      let saleSum = 0, purchaseSum = 0, expenseSum = 0, saleWt = 0, purchaseWt = 0;
+      entries.forEach(r => {
+        const amt = Number(r.amount || 0), gross = Number(r.grossAmount || amt);
+        if (r.type === "SALE") { saleSum += gross; saleWt += Number(r.totalWt || 0); const d = getEntryPartyDelta(r); balMap[r.party] = (balMap[r.party] || 0) + d.net; (r.items || []).forEach(ln => { if (!stockMap[ln.item]) stockMap[ln.item] = { name: ln.item, wtPerBag: ln.wtPerBag || 0, rate: ln.rate || 0, inWt: 0, outWt: 0 }; stockMap[ln.item].outWt += Number(ln.totalWt || 0); }); }
+        else if (r.type === "PURCHASE") { purchaseSum += gross; purchaseWt += Number(r.totalWt || 0); const d = getEntryPartyDelta(r); balMap[r.party] = (balMap[r.party] || 0) + d.net; (r.items || []).forEach(ln => { if (!stockMap[ln.item]) stockMap[ln.item] = { name: ln.item, wtPerBag: ln.wtPerBag || 0, rate: ln.rate || 0, inWt: 0, outWt: 0 }; stockMap[ln.item].inWt += Number(ln.totalWt || 0); }); }
+        else if (r.type === "RECEIPT") balMap[r.party] = (balMap[r.party] || 0) - amt;
+        else if (r.type === "PAYMENT") balMap[r.party] = (balMap[r.party] || 0) + amt;
+        else if (r.type === "EXPENSE") expenseSum += amt;
+        else if (r.type === "TRANSFER") { balMap[r.fromParty] = (balMap[r.fromParty] || 0) + amt; balMap[r.toParty] = (balMap[r.toParty] || 0) - amt; }
+      });
+      return { entries, parties, balMap, cashKey, stockMap, saleSum, purchaseSum, expenseSum, saleWt, purchaseWt };
+    }
+
+    function openPNLDrill(step) { pnlStack.push(step); renderPNLDrill(); }
+    function stepBackPNLDrill() { pnlStack.pop(); renderPNLDrill(); }
+    function renderPNLDrill() {
+      const panel = document.getElementById("pnlDrillPanel"); if (!pnlStack.length) { panel.classList.add("hidden"); return; } panel.classList.remove("hidden");
+      const cur = pnlStack[pnlStack.length - 1], { entries, stockMap, saleSum, purchaseSum, expenseSum } = computeStateMaps();
+      const head = document.getElementById("pnlDrillHead"), body = document.getElementById("pnlDrillBody"), crumb = document.getElementById("pnlCrumb");
+      if (cur.level === "GROUP") { crumb.textContent = `P&L > Group Summary (${cur.kind})`; document.getElementById("pnlDrillTitle").textContent = "Group Summary"; head.innerHTML = "<th>Particulars</th><th>Debit</th><th>Credit</th>"; if (cur.kind === "SALE") body.innerHTML = `<tr class="clickable-row" onclick="openPNLDrill({level:'MONTH',type:'SALE',label:'Sales A/c'})"><td><span class="link-txt">Sales A/c</span></td><td>-</td><td class="col-cr">₹${fmt(saleSum)}</td></tr>`; else if (cur.kind === "PURCHASE") body.innerHTML = `<tr class="clickable-row" onclick="openPNLDrill({level:'MONTH',type:'PURCHASE',label:'Purchase A/c'})"><td><span class="link-txt">Purchase A/c</span></td><td class="col-dr">₹${fmt(purchaseSum)}</td><td>-</td></tr>`; else if (cur.kind === "EXPENSE") body.innerHTML = `<tr class="clickable-row" onclick="openPNLDrill({level:'MONTH',type:'EXPENSE',label:'Indirect Expenses'})"><td><span class="link-txt">Indirect Expenses</span></td><td class="col-dr">₹${fmt(expenseSum)}</td><td>-</td></tr>`; else { const rows = Object.values(stockMap).map(s => ({ ...s, closeWt: s.inWt - s.outWt })).filter(s => Math.abs(s.closeWt) > 0.0001); body.innerHTML = rows.map(s => `<tr class="clickable-row" onclick="navigateTab('stock')"><td><span class="link-txt">${s.name}</span></td><td>${fmt(s.closeWt)} Wt</td><td>₹${fmt(s.closeWt * (s.rate || 0))}</td></tr>`).join("") || `<tr><td colspan="3">No stock items.</td></tr>`; } return; }
+      const months = ["04","05","06","07","08","09","10","11","12","01","02","03"], mNames = { "04":"April","05":"May","06":"June","07":"July","08":"August","09":"September","10":"October","11":"November","12":"December","01":"January","02":"February","03":"March" };
+      if (cur.level === "MONTH") { crumb.textContent = `P&L > Group Summary > ${cur.label} (Monthly Summary)`; document.getElementById("pnlDrillTitle").textContent = `${cur.label} — Monthly Summary`; head.innerHTML = "<th>Month</th><th>Qty / Wt</th><th>Amount</th>"; body.innerHTML = months.map(mm => { const list = entries.filter(r => r.type === cur.type && String(r.date || "").split("-")[1] === mm); const amt = list.reduce((s, r) => s + Number(r.grossAmount || r.amount || 0), 0), wt = list.reduce((s, r) => s + Number(r.totalWt || 0), 0); return `<tr class="clickable-row" onclick="openPNLDrill({level:'VOUCHERS',type:'${cur.type}',mm:'${mm}',label:'${cur.label} — ${mNames[mm]}'})"><td><span class="link-txt">${mNames[mm]}</span></td><td>${wt ? fmt(wt) + " Wt" : "-"}</td><td>₹${fmt(amt)}</td></tr>`; }).join(""); return; }
+      if (cur.level === "VOUCHERS") { crumb.textContent = `P&L > ${cur.label} (Ledger Vouchers + Qty)`; document.getElementById("pnlDrillTitle").textContent = `${cur.label} — Vouchers`; head.innerHTML = "<th>Date</th><th>Particulars</th><th>Items &amp; Qty</th><th>Vch No</th><th>Amount</th>"; const list = entries.filter(r => r.type === cur.type && String(r.date || "").split("-")[1] === cur.mm); body.innerHTML = list.map(r => { const qtyTxt = (r.items && r.items.length) ? r.items.map(ln => `${ln.item}: ${fmt(ln.bags)}B / ${fmt(ln.totalWt)}Wt`).join("; ") : (r.item || "-"); const sel = selectedEntryId === r.id ? "selected-row" : ""; return `<tr class="clickable-row ${sel}" data-eid="${r.id}"><td>${fmtDateDMY(r.date)}</td><td>${r.party || "-"}</td><td>${qtyTxt}</td><td><strong>${r.voucherNo || "-"}</strong></td><td>₹${fmt(r.grossAmount || r.amount)}</td></tr>`; }).join("") || `<tr><td colspan="5">No vouchers in this month.</td></tr>`; }
+    }
+
+    function openBSDrill(groupKey, recordHistory = true) {
+      if (recordHistory) pushNav(); currentBSDrill = groupKey;
+      const { parties, balMap, stockMap } = computeStateMaps(), panel = document.getElementById("bsDrillPanel"), head = document.getElementById("bsDrillHead"), body = document.getElementById("bsDrillBody");
+      panel.classList.remove("hidden");
+      if (groupKey === "STOCK") { document.getElementById("bsDrillTitle").textContent = "Stock Summary (Plus / Minus Only — Zero Hidden)"; head.innerHTML = "<th>Item</th><th>Status</th><th>Closing Wt</th><th>Rate ₹</th><th>Value</th>"; const rows = Object.values(stockMap).map(s => ({ ...s, closeWt: s.inWt - s.outWt })).filter(s => Math.abs(s.closeWt) > 0.0001); body.innerHTML = rows.map(s => `<tr class="clickable-row" onclick="navigateTab('stock')"><td><span class="link-txt">${s.name}</span></td><td class="${s.closeWt >= 0 ? "bal-recv" : "bal-pay"}">${s.closeWt >= 0 ? "PLUS (+)" : "MINUS (-)"}</td><td>${fmt(s.closeWt)}</td><td>₹${fmt(s.rate)}</td><td>₹${fmt(s.closeWt * (s.rate || 0))}</td></tr>`).join("") || `<tr><td colspan="5">No non-zero stock.</td></tr>`; return; }
+      if (groupKey === "PNL") { navigateTab("pnl"); return; }
+      const labels = { CAPITAL: "Capital Account", LOANS: "Loans (Liability)", CURRENT_LIAB: "Current Liabilities", CURRENT_ASSETS: "Current Assets" };
+      document.getElementById("bsDrillTitle").textContent = labels[groupKey] || groupKey; head.innerHTML = "<th>Ledger Name</th><th>Group</th><th>Balance</th>"; const list = [];
+      Object.entries(balMap).forEach(([name, bal]) => { const pm = parties.find(x => x.name === name) || {}, grp = pm.group || (bal < 0 ? "SUNDRY_CREDITORS" : "SUNDRY_DEBTORS"); if (groupKey === "CAPITAL" && grp === "CAPITAL") list.push({ name, grp, bal }); else if (groupKey === "LOANS" && grp === "LOANS") list.push({ name, grp, bal }); else if (groupKey === "CURRENT_LIAB" && bal < 0 && grp !== "CAPITAL" && grp !== "LOANS") list.push({ name, grp, bal }); else if (groupKey === "CURRENT_ASSETS" && bal > 0 && grp !== "CAPITAL" && grp !== "LOANS") list.push({ name, grp, bal }); });
+      body.innerHTML = list.map(x => `<tr class="clickable-row" data-pname="${encodeURIComponent(x.name)}"><td><span class="link-txt">${x.name}</span></td><td>${x.grp}</td><td class="${x.bal >= 0 ? "bal-recv" : "bal-pay"}">₹${fmt(Math.abs(x.bal))} ${x.bal >= 0 ? "Dr" : "Cr"}</td></tr>`).join("") || `<tr><td colspan="3">No ledgers in this group.</td></tr>`;
+    }
+    function closeBSDrill() { currentBSDrill = ""; document.getElementById("bsDrillPanel").classList.add("hidden"); }
+
+    function saveItemMaster() { const name = document.getElementById("iName").value.trim(); if (!name) return; const l = getItems().filter(i => i.name.toLowerCase() !== name.toLowerCase()); l.push({ name, wtPerBag: parseFloat(document.getElementById("iWtBag").value) || 0, rate: parseFloat(document.getElementById("iRate").value) || 0, openWt: parseFloat(document.getElementById("iOpenWt").value) || 0 }); setItems(l); document.getElementById("iName").value = ""; }
+
+    function selectEntryRow(id) { selectedEntryId = id; document.querySelectorAll("tr.clickable-row[data-eid]").forEach(tr => tr.classList.toggle("selected-row", Number(tr.dataset.eid) === id)); }
+    document.addEventListener("click", e => {
+      const delBtn = e.target.closest("[data-del-eid]"); if (delBtn) { e.stopPropagation(); deleteEntryById(delBtn.dataset.delEid); return; }
+      const editBtn = e.target.closest("[data-edit-eid]"); if (editBtn) { e.stopPropagation(); editEntry(editBtn.dataset.editEid); return; }
+      const bsDrill = e.target.closest(".tally-bs-row[data-drill]"); if (bsDrill) { openBSDrill(bsDrill.dataset.drill); return; }
+      const pnlDrill = e.target.closest(".tally-bs-row[data-pnl]"); if (pnlDrill) { openPNLDrill({ level: "GROUP", kind: pnlDrill.dataset.pnl }); return; }
+      const row = e.target.closest("tr.clickable-row[data-eid]"); if (row) { selectEntryRow(Number(row.dataset.eid)); return; }
+      const pRow = e.target.closest("[data-pname]"); if (pRow) openLedgerStatement(decodeURIComponent(pRow.dataset.pname));
+    });
+    document.addEventListener("dblclick", e => { const row = e.target.closest("tr.clickable-row[data-eid]"); if (row) editEntry(Number(row.dataset.eid)); });
+
+    function downloadBackup() { const b = new Blob([JSON.stringify({ companies: getCompanies(), activeCompanyId: getActiveCompanyId(), parties: getParties(), items: getItems(), entries: getEntries() }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `tally_backup_${todayStr}.json`; a.click(); }
+    function restoreBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (!Array.isArray(p.entries)) throw new Error(); localStorage.setItem(coKey("parties"), JSON.stringify(p.parties || [])); localStorage.setItem(coKey("items"), JSON.stringify(p.items || [])); setEntries(p.entries); alert("OK"); } catch { alert("Error"); } e.target.value = ""; }; r.readAsText(f); }
+
+    function renderAll() {
+      const companies = getCompanies(), activeId = getActiveCompanyId(), curCo = companies.find(c => c.id === activeId) || companies[0];
+      document.getElementById("activeCoBadge").textContent = t("coPrefix") + curCo.name;
+      document.getElementById("bsCoTitle").textContent = curCo.name; document.getElementById("bsAsAt").textContent = "As at " + fmtDateDMY(todayStr); document.getElementById("pnlCoTitle").textContent = curCo.name;
+      document.getElementById("companyListBody").innerHTML = companies.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.mobile || "-"}</td><td>${c.address || "-"}</td><td>${c.id === activeId ? t("active") : "-"}</td><td><button class="mini blue" onclick="setActiveCompany('${c.id}')">${t("openBtn")}</button></td></tr>`).join("");
+      const { entries, parties, balMap, cashKey, stockMap, saleSum, purchaseSum, expenseSum, saleWt, purchaseWt } = computeStateMaps(), descEntries = [...entries].reverse();
+      let recv = 0, pay = 0; Object.entries(balMap).forEach(([k, v]) => { if (k.toLowerCase() === "cash") return; if (v > 0) recv += v; else if (v < 0) pay += Math.abs(v); });
+      const cih = balMap[cashKey] || 0;
+      document.getElementById("dCash").textContent = "₹" + fmt(Math.abs(cih)) + (cih >= 0 ? " Cr" : " Dr"); document.getElementById("dRecv").textContent = "₹" + fmt(recv); document.getElementById("dPay").textContent = "₹" + fmt(pay); document.getElementById("dSale").textContent = "₹" + fmt(saleSum);
+      document.getElementById("dashEntriesBody").innerHTML = descEntries.slice(0, 25).map((r, i) => { const sel = selectedEntryId === r.id ? "selected-row" : ""; return `<tr class="clickable-row row-${typeColorClass(r.type)} ${sel}" data-eid="${r.id}"><td><strong>${r.voucherNo || "VCH-" + (descEntries.length - i)}</strong></td><td>${fmtDateDMY(r.date)}</td><td>${typeBadgeHtml(r.type)}</td><td>${r.party || (r.fromParty + " → " + r.toParty)}</td><td>${r.item || "-"}${r.note ? `<span class="narration-sub">${r.note}</span>` : ""}</td><td>₹${fmt(r.grossAmount || r.amount)}</td></tr>`; }).join("");
+      const sD = document.getElementById("dbStartDate").value, eD = document.getElementById("dbEndDate").value;
+      const qDB = (document.getElementById("dbSearchInput").value || "").trim().toLowerCase();
+      document.getElementById("dayBookBody").innerHTML = descEntries.filter(r => {
+        if (r.date && ((sD && r.date < sD) || (eD && r.date > eD))) return false;
+        if (!qDB) return true;
+        const hay = `${r.voucherNo || ""} ${r.party || ""} ${r.fromParty || ""} ${r.toParty || ""} ${r.item || ""} ${r.note || ""} ${r.type || ""}`.toLowerCase();
+        return hay.includes(qDB);
+      }).map((r, i) => { const isDr = r.type === "SALE" || r.type === "EXPENSE" || r.type === "PAYMENT", isCr = r.type === "PURCHASE" || r.type === "RECEIPT"; const sel = selectedEntryId === r.id ? "selected-row" : ""; return `<tr class="clickable-row row-${typeColorClass(r.type)} ${sel}" data-eid="${r.id}"><td><strong>${r.voucherNo || "VCH-" + (descEntries.length - i)}</strong></td><td>${fmtDateDMY(r.date)}</td><td>${typeBadgeHtml(r.type)}</td><td>${r.party || (r.fromParty + " → " + r.toParty)}</td><td>${r.item || "-"}${r.note ? `<span class="narration-sub">${r.note}</span>` : ""}</td><td class="col-dr">${isDr ? "₹" + fmt(r.grossAmount || r.amount) : "-"}</td><td class="col-cr">${isCr ? "₹" + fmt(r.grossAmount || r.amount) : "-"}</td><td style="white-space:nowrap;"><button type="button" class="mini blue" data-edit-eid="${r.id}">Edit</button><button type="button" class="mini del" data-del-eid="${r.id}">×</button></td></tr>`; }).join("");
+      const qP = document.getElementById("partySearchInput").value.trim().toLowerCase();
+      document.getElementById("partyListBody").innerHTML = Object.entries(balMap).filter(([k]) => !qP || k.toLowerCase().includes(qP)).map(([k, v]) => { const pm = parties.find(x => x.name === k) || {}; const side = k.toLowerCase() === "cash" ? (v >= 0 ? "Cr" : "Dr") : (v >= 0 ? "Dr" : "Cr"); return `<tr class="clickable-row" data-pname="${encodeURIComponent(k)}"><td><span class="link-txt">${k}</span></td><td>${pm.mobile || "-"}</td><td>${pm.address || "-"}</td><td>₹${fmt(pm.openBal || 0)} ${pm.openType || "DR"}</td><td class="${v >= 0 ? "bal-recv" : "bal-pay"}">₹${fmt(Math.abs(v))} ${side}</td></tr>`; }).join("");
+      const stockArr = Object.values(stockMap); let openStockVal = 0, closeStockVal = 0;
+      stockArr.forEach(s => { openStockVal += Number(s.openWt || 0) * (s.rate || 0); const cw = s.inWt - s.outWt; if (Math.abs(cw) > 0.0001) closeStockVal += cw * (s.rate || 0); });
+      const netPnl = saleSum + closeStockVal - openStockVal - purchaseSum - expenseSum, drTotal = openStockVal + purchaseSum + expenseSum + (netPnl > 0 ? netPnl : 0), crTotal = saleSum + closeStockVal + (netPnl < 0 ? Math.abs(netPnl) : 0);
+      document.getElementById("pnlDrRows").innerHTML = `<div class="tally-bs-row" tabindex="0" data-pnl="STOCK"><span><strong>Opening Stock</strong></span><strong>₹${fmt(openStockVal)}</strong></div><div class="tally-bs-row" tabindex="0" data-pnl="PURCHASE"><span><strong>Purchase Accounts</strong></span><strong class="col-dr">₹${fmt(purchaseSum)}</strong></div><div class="tally-bs-row" tabindex="0" data-pnl="EXPENSE"><span><strong>Indirect Expenses</strong></span><strong class="col-dr">₹${fmt(expenseSum)}</strong></div>${netPnl > 0 ? `<div class="tally-bs-row" tabindex="0" data-pnl="SALE"><span><strong>Nett Profit</strong></span><strong class="col-cr">₹${fmt(netPnl)}</strong></div>` : ""}`;
+      document.getElementById("pnlCrRows").innerHTML = `<div class="tally-bs-row" tabindex="0" data-pnl="SALE"><span><strong>Sales Accounts</strong></span><strong class="col-cr">₹${fmt(saleSum)}</strong></div><div class="tally-bs-row" tabindex="0" data-pnl="STOCK"><span><strong>Closing Stock</strong></span><strong>₹${fmt(closeStockVal)}</strong></div>${netPnl < 0 ? `<div class="tally-bs-row" tabindex="0" data-pnl="PURCHASE"><span><strong>Nett Loss</strong></span><strong class="col-dr">₹${fmt(Math.abs(netPnl))}</strong></div>` : ""}`;
+      document.getElementById("pnlDrTotal").textContent = "₹" + fmt(drTotal); document.getElementById("pnlCrTotal").textContent = "₹" + fmt(crTotal);
+      document.getElementById("pnlQtySummary").innerHTML = `<span class="pnl-qty-chip">Purchase Qty: ${fmt(purchaseWt)} Wt</span><span class="pnl-qty-chip">Sales Qty: ${fmt(saleWt)} Wt</span><span class="pnl-qty-chip">Closing Stock Value: ₹${fmt(closeStockVal)}</span>`;
+      let capSum = 0, loanSum = 0, curLiabSum = 0, curAssetSum = 0;
+      Object.entries(balMap).forEach(([k, v]) => { const pm = parties.find(x => x.name === k) || {}, grp = pm.group || (v < 0 ? "SUNDRY_CREDITORS" : "SUNDRY_DEBTORS"); if (grp === "CAPITAL") capSum += Math.abs(v); else if (grp === "LOANS") loanSum += Math.abs(v); else if (v < 0) curLiabSum += Math.abs(v); else if (v > 0) curAssetSum += v; });
+      document.getElementById("bsLiabRows").innerHTML = `<div class="tally-bs-row" tabindex="0" data-drill="CAPITAL"><span><strong>Capital Account</strong></span><strong>₹${fmt(capSum)}</strong></div><div class="tally-bs-row" tabindex="0" data-drill="LOANS"><span><strong>Loans (Liability)</strong></span><strong>₹${fmt(loanSum)}</strong></div><div class="tally-bs-row" tabindex="0" data-drill="CURRENT_LIAB"><span><strong>Current Liabilities</strong></span><strong>₹${fmt(curLiabSum)}</strong></div>${netPnl > 0 ? `<div class="tally-bs-row" tabindex="0" data-drill="PNL"><span><strong>Profit &amp; Loss A/c</strong> (Net Profit)</span><strong class="col-cr">₹${fmt(netPnl)}</strong></div>` : ""}`;
+      document.getElementById("bsAssetRows").innerHTML = `<div class="tally-bs-row" tabindex="0" data-drill="CURRENT_ASSETS"><span><strong>Current Assets</strong></span><strong>₹${fmt(curAssetSum)}</strong></div><div class="tally-bs-row" tabindex="0" data-drill="STOCK"><span><strong>Closing Stock</strong> (S: +/- Only)</span><strong>₹${fmt(closeStockVal)}</strong></div>${netPnl < 0 ? `<div class="tally-bs-row" tabindex="0" data-drill="PNL"><span><strong>Profit &amp; Loss A/c</strong> (Net Loss)</span><strong class="col-dr">₹${fmt(Math.abs(netPnl))}</strong></div>` : ""}`;
+      document.getElementById("bsLiabTotal").textContent = "₹" + fmt(capSum + loanSum + curLiabSum + (netPnl > 0 ? netPnl : 0)); document.getElementById("bsAssetTotal").textContent = "₹" + fmt(curAssetSum + closeStockVal + (netPnl < 0 ? Math.abs(netPnl) : 0));
+      document.getElementById("stockTableBody").innerHTML = stockArr.map(s => { const cw = s.inWt - s.outWt; return `<tr><td><strong>${s.name}</strong></td><td>${fmt(s.wtPerBag)}</td><td>₹${fmt(s.rate)}</td><td>${fmt(s.inWt)}</td><td>${fmt(s.outWt)}</td><td class="${cw >= 0 ? "bal-recv" : "bal-pay"}"><strong>${fmt(cw)}</strong></td><td>₹${fmt(cw * (s.rate || 0))}</td></tr>`; }).join("");
+      if (currentOpenedLedger && !document.getElementById("ledgerStatementBox").classList.contains("hidden")) renderLedgerStatementContent(currentOpenedLedger);
+      if (currentBSDrill && !document.getElementById("bsDrillPanel").classList.contains("hidden")) openBSDrill(currentBSDrill, false);
+      if (pnlStack.length && !document.getElementById("pnlDrillPanel").classList.contains("hidden")) renderPNLDrill();
+      renderSyncStatusUI();
+    }
+
+    syncCfgToInputs(); resetTradeItemRows([{}]); resetExchangeRows([{}]);
+    document.getElementById("eVoucherNo").value = getNextVoucherNo();
+    applyAppLang();
+    if (getSyncCfg().url && getSyncCfg().autoSync) pullFromCloud(false);
+  </script>
+</body>
+</html>
